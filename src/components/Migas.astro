@@ -1,0 +1,39 @@
+---
+import type { Crumb } from '../lib/seo';
+interface Props {
+  crumbs: Crumb[];
+}
+const migas = [{ name: 'Inicio', path: '/' }, ...Astro.props.crumbs];
+---
+<nav class="migas mono" aria-label="Estás aquí">
+  <ol>
+    {
+      migas.map((c, i) => (
+        <li>
+          {i < migas.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .migas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    color: var(--texto-2);
+  }
+  .migas li + li::before {
+    content: '/';
+    margin: 0 10px;
+    opacity: 0.5;
+  }
+  .migas a {
+    text-decoration: none;
+  }
+  .migas a:hover {
+    color: var(--texto);
+    text-decoration: underline;
+  }
+</style>

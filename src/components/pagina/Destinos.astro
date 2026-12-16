@@ -1,0 +1,77 @@
+---
+// Tabla de destinos agrupada por zonas: el long tail «Bilbao–X» sin crear una página por ciudad (doorway pages).
+import type { Grupo } from '../../data/servicios';
+interface Props {
+  titulo: string;
+  texto: string;
+  grupos: Grupo[];
+}
+const { titulo, texto, grupos } = Astro.props;
+---
+<section class="destinos banda banda--blanco seccion" aria-labelledby="destinos-t">
+  <div class="contenedor">
+    <div class="destinos__cab">
+      <h2 id="destinos-t" class="t-2" data-palabras>{titulo}</h2>
+      <p class="t-gris">{texto}</p>
+    </div>
+    <div class="destinos__reja">
+      {
+        grupos.map((g, i) => (
+          <div class="destinos__grupo" data-revela style={`--i:${i}`}>
+            <h3 class="mono">{g.titulo}</h3>
+            <ul>
+              {g.lugares.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .destinos__cab {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  .destinos__reja {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid var(--linea-carril);
+  }
+  .destinos__grupo {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 22px 16px 0 0;
+  }
+  .destinos__grupo h3 {
+    color: var(--texto-2);
+  }
+  .destinos__grupo ul {
+    display: grid;
+    gap: 8px;
+  }
+  .destinos__grupo li {
+    font-size: 1.25rem;
+    font-stretch: 85%;
+    font-weight: 580;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  @media (max-width: 900px) {
+    .destinos__reja {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 32px;
+    }
+  }
+  @media (max-width: 560px) {
+    .destinos__reja {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+</style>

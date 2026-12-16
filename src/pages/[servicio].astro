@@ -1,0 +1,10 @@
+---
+import Servicio from '../components/pagina/Servicio.astro';
+import { SERVICIOS, type Servicio as S } from '../data/servicios';
+
+export function getStaticPaths() {
+  return SERVICIOS.map((s) => ({ params: { servicio: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: S };
+---
+<Servicio s={s} crumbs={[{ name: s.nombre, path: `/${s.slug}/` }]} />

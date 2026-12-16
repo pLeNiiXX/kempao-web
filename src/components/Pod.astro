@@ -1,0 +1,107 @@
+---
+// Una prueba de entrega (POD) de ejemplo, con la forma de un ticket de albarán. Está rotulada como ejemplo:
+// los datos no son de ningún envío real.
+interface Props {
+  oscuro?: boolean;
+}
+const { oscuro = false } = Astro.props;
+---
+<figure class:list={['pod', { 'pod--oscuro': oscuro }]}>
+  <figcaption class="mono pod__cab">
+    <span>POD</span>
+    <span>Ejemplo</span>
+  </figcaption>
+  <dl class="pod__datos">
+    <div><dt class="mono">Estado</dt><dd class="pod__ok">Entregado</dd></div>
+    <div><dt class="mono">Hora acordada</dt><dd class="mono">11:30</dd></div>
+    <div><dt class="mono">Hora de entrega</dt><dd class="mono">11:22</dd></div>
+    <div><dt class="mono">Recibe</dt><dd>Recepción, muelle 2</dd></div>
+  </dl>
+  <div class="pod__firma" aria-hidden="true">
+    <svg viewBox="0 0 220 48"><path d="M6 34c14-22 24-26 28-14s-6 18 4 10 18-24 26-18-4 22 8 14 16-12 26-10 8 10 18 4 20-16 30-12 12 12 26 6 18-10 36-8" /></svg>
+  </div>
+  <p class="mono pod__pie">Firma de quien recibe</p>
+</figure>
+
+<style>
+  .pod {
+    --pod-fondo: var(--blanco);
+    --pod-texto: var(--tinta);
+    --pod-gris: #6b6d72;
+    --pod-linea: rgba(11, 11, 12, 0.14);
+    padding: 18px 20px 16px;
+    background: var(--pod-fondo);
+    color: var(--pod-texto);
+    box-shadow: 0 1px 0 var(--pod-linea);
+    mask-image: radial-gradient(circle at 8px 100%, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
+    -webkit-mask-image: radial-gradient(circle at 8px 100%, transparent 5px, #000 5.5px);
+    -webkit-mask-size: 16px 100%;
+    padding-bottom: 22px;
+  }
+  .pod--oscuro {
+    --pod-fondo: var(--asfalto-2);
+    --pod-texto: var(--blanco);
+    --pod-gris: #a3a4a9;
+    --pod-linea: rgba(255, 255, 255, 0.12);
+  }
+  .pod__cab {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--pod-linea);
+  }
+  .pod__cab span:last-child {
+    color: var(--pod-gris);
+  }
+  .pod__datos {
+    display: grid;
+    gap: 10px;
+    padding: 14px 0;
+  }
+  .pod__datos div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .pod__datos dt {
+    color: var(--pod-gris);
+    font-size: 0.625rem;
+  }
+  .pod__datos dd {
+    font-size: 0.9375rem;
+    font-weight: 560;
+    text-align: right;
+  }
+  .pod__datos dd.mono {
+    font-size: 0.8125rem;
+  }
+  .pod__ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pod__ok::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--senal);
+    outline: 1px solid var(--pod-texto);
+  }
+  .pod__firma {
+    border-top: 1px dashed var(--pod-linea);
+    padding-top: 6px;
+  }
+  .pod__firma :global(path) {
+    fill: none;
+    stroke: var(--pod-texto);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .pod__pie {
+    color: var(--pod-gris);
+    font-size: 0.5625rem;
+    border-top: 1px solid var(--pod-linea);
+    padding-top: 6px;
+  }
+</style>

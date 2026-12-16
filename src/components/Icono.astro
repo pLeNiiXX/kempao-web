@@ -1,0 +1,21 @@
+---
+// Iconos de Phosphor incrustados en el HTML (peso «regular» por defecto). Solo se incluyen los que se usan.
+const iconos = import.meta.glob(['/node_modules/@phosphor-icons/core/assets/regular/*.svg', '/node_modules/@phosphor-icons/core/assets/fill/*.svg'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+interface Props {
+  nombre: string;
+  class?: string;
+  titulo?: string;
+  peso?: 'regular' | 'fill';
+}
+const { nombre, class: clase, titulo, peso = 'regular' } = Astro.props;
+const raw = iconos[`/node_modules/@phosphor-icons/core/assets/${peso}/${nombre}${peso === 'fill' ? '-fill' : ''}.svg`];
+if (!raw) throw new Error(`Icono inexistente: ${nombre}`);
+const svg = raw
+  .replace('<svg ', `<svg class="icono${clase ? ' ' + clase : ''}" width="24" height="24" ${titulo ? 'role="img"' : 'aria-hidden="true" focusable="false"'} `)
+  .replace(/(<svg[^>]*>)/, titulo ? `$1<title>${titulo}</title>` : '$1');
+---
+<Fragment set:html={svg} />

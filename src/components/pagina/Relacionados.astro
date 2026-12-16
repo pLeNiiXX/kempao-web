@@ -1,0 +1,98 @@
+---
+// Enlazado interno entre servicios hermanos, con anclas descriptivas.
+import Icono from '../Icono.astro';
+import { SERVICIOS, INDUSTRIA, PAGINAS } from '../../data/servicios';
+interface Props {
+  slugs: string[];
+}
+const todos = [...SERVICIOS, INDUSTRIA];
+const items = Astro.props.slugs.map((s) => {
+  const sv = todos.find((x) => x.slug === s);
+  return {
+    href: PAGINAS[s]?.href ?? `/${s}/`,
+    nombre: PAGINAS[s]?.nombre ?? s,
+    texto: sv ? sv.resumen || sv.intro : 'De tu aviso a la prueba de entrega: los cuatro pasos de cada envío y quién está al otro lado.',
+    ancla: sv?.ancla ?? 'cómo trabajamos',
+  };
+});
+---
+<section class="rel banda banda--blanco seccion" aria-labelledby="rel-t">
+  <div class="contenedor">
+    <h2 id="rel-t" class="t-3 rel__t">También te puede servir</h2>
+    <ul class="rel__lista">
+      {
+        items.map((it, i) => (
+          <li data-revela style={`--i:${i}`}>
+            <a href={it.href} class="rel__item">
+              <span class="rel__nombre t-3">{it.nombre}</span>
+              <span class="t-gris rel__texto">{it.texto}</span>
+              <span class="mono rel__ir">
+                <span class="sr-only">Ver </span>{it.ancla} <Icono nombre="arrow-up-right" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rel__t {
+    margin-bottom: 32px;
+  }
+  .rel__lista {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rel__item {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    height: 100%;
+    min-height: 260px;
+    padding: 26px;
+    background: var(--hormigon);
+    text-decoration: none;
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease);
+  }
+  .rel__item:hover {
+    background: var(--tinta);
+    color: var(--blanco);
+  }
+  .rel__item:hover .t-gris {
+    color: #c9cace;
+  }
+  .rel__texto {
+    font-size: var(--fs-s);
+    margin-bottom: auto;
+  }
+  .rel__ir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .rel__ir :global(.icono) {
+    width: 16px;
+    height: 16px;
+    transition: translate 0.4s var(--ease);
+  }
+  .rel__item:hover .rel__ir {
+    color: var(--senal);
+  }
+  .rel__item:hover .rel__ir :global(.icono) {
+    translate: 3px -3px;
+  }
+  @media (max-width: 900px) {
+    .rel__lista {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rel__item {
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,0 +1,162 @@
+---
+// Capítulo 8 · En ruta. El momento «showreel» de la referencia: una retícula de imágenes que se abre con el scroll
+// hasta que la central (la carretera en directo, el mismo shader de la cabecera) llena la pantalla con la promesa.
+// Fotos de ambiente en blanco y negro.
+import { Image } from 'astro:assets';
+import Dibujo from '../Dibujo.astro';
+import logo from '../../data/logo.json';
+import trafico from '../../assets/fotos/trafico.jpg';
+import estelas from '../../assets/fotos/estelas.jpg';
+import whatsapp from '../../assets/fotos/whatsapp.jpg';
+import mapaAntiguo from '../../assets/fotos/mapa-antiguo.jpg';
+const { w, h, d } = logo.simbolo;
+const sizes = '(max-width: 720px) 33vw, 26vw';
+---
+<section class="ruta banda banda--sin-carriles" aria-labelledby="ruta-t" data-en-ruta>
+  <div class="ruta__fijo">
+    <div class="ruta__reja">
+      <div class="ruta__tesela" data-tesela><Image src={trafico} alt="" widths={[360, 560, 760]} sizes={sizes} loading="lazy" /></div>
+      <div class="ruta__tesela ruta__tesela--senal" data-tesela><svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg></div>
+      <div class="ruta__tesela" data-tesela><Image src={mapaAntiguo} alt="" widths={[360, 560, 760]} sizes={sizes} loading="lazy" /></div>
+      <div class="ruta__tesela" data-tesela><Dibujo tipo="reloj" /></div>
+      <div class="ruta__hueco" aria-hidden="true"></div>
+      <div class="ruta__tesela" data-tesela><Dibujo tipo="franja" /></div>
+      <div class="ruta__tesela" data-tesela><Image src={whatsapp} alt="" widths={[360, 560, 760]} sizes={sizes} loading="lazy" /></div>
+      <div class="ruta__tesela" data-tesela><Image src={estelas} alt="" widths={[360, 560, 760]} sizes={sizes} loading="lazy" /></div>
+      <div class="ruta__tesela" data-tesela><Dibujo tipo="bizkaia" /></div>
+    </div>
+    <div class="ruta__centro" data-centro>
+      <canvas class="ruta__cine" data-carretera-2 aria-hidden="true"></canvas>
+      <div class="ruta__frase" data-frase>
+        <h2 id="ruta-t" class="t-1">La hora que te damos es la hora a la que llega.</h2>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ruta {
+    height: 300vh;
+    --fondo: #050506;
+  }
+  .ruta__fijo {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .ruta__reja {
+    position: absolute;
+    inset: calc(var(--cab) + 16px) var(--gutter) 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ruta__tesela {
+    position: relative;
+    overflow: hidden;
+    background: var(--asfalto-2);
+    will-change: transform, opacity;
+  }
+  .ruta__tesela :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.12) brightness(0.82);
+  }
+  .ruta__tesela :global(.dibujo) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .ruta__tesela :global(.dibujo svg) {
+    width: auto;
+    height: 82%;
+  }
+  .ruta__tesela--senal {
+    display: grid;
+    place-items: center;
+    background: var(--senal);
+  }
+  .ruta__tesela--senal :global(svg) {
+    width: 34%;
+    fill: var(--tinta);
+  }
+  /* la tesela central ocupa todo el escenario y se recorta con clip-path (solo repinta, no recalcula el layout):
+     con --abre = 0 coincide con la celda del centro; con --abre = 1 llena la pantalla */
+  .ruta__centro {
+    --abre: 0;
+    position: absolute;
+    inset: 0;
+    background: #050506;
+    overflow: hidden;
+    clip-path: inset(
+      calc((var(--cab) + 16px + (100% - var(--cab) - 32px) / 3 + 4px) * (1 - var(--abre)))
+        calc((var(--gutter) + (100% - var(--gutter) * 2) / 3 + 4px) * (1 - var(--abre)))
+        calc((16px + (100% - var(--cab) - 32px) / 3 + 4px) * (1 - var(--abre)))
+        calc((var(--gutter) + (100% - var(--gutter) * 2) / 3 + 4px) * (1 - var(--abre)))
+    );
+  }
+  .ruta__cine {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ruta__frase {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0 var(--gutter) clamp(40px, 7vh, 80px);
+  }
+  :global(.js) .ruta__frase {
+    opacity: 0;
+  }
+  .ruta__frase h2 {
+    max-width: 15ch;
+    font-size: clamp(2.6rem, 7vw, 7rem);
+  }
+  /* sin movimiento o sin JavaScript: un bloque normal con la carretera y la frase */
+  @media (prefers-reduced-motion: reduce) {
+    .ruta {
+      height: auto;
+    }
+    .ruta__fijo {
+      position: relative;
+      height: auto;
+      padding-block: var(--seccion);
+    }
+    .ruta__reja {
+      display: none;
+    }
+    .ruta__centro {
+      position: relative;
+      inset: auto;
+      height: 70vh;
+      margin-inline: var(--gutter);
+      clip-path: none;
+    }
+    :global(.js) .ruta__frase {
+      opacity: 1;
+    }
+  }
+  :global(html:not(.js)) .ruta {
+    height: auto;
+  }
+  :global(html:not(.js)) .ruta__fijo {
+    position: relative;
+    height: auto;
+    padding-block: var(--seccion);
+  }
+  :global(html:not(.js)) .ruta__reja {
+    display: none;
+  }
+  :global(html:not(.js)) .ruta__centro {
+    position: relative;
+    inset: auto;
+    height: 70vh;
+    margin-inline: var(--gutter);
+    clip-path: none;
+  }
+</style>

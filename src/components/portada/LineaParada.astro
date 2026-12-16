@@ -1,0 +1,71 @@
+---
+// Capítulo 5 · ¿Línea parada? El cronómetro cuenta el tiempo real que llevas en la página.
+import Icono from '../Icono.astro';
+import { SITE } from '../../data/site';
+---
+<section class="parada banda seccion" aria-labelledby="parada-t">
+  <div class="contenedor parada__dentro">
+    <h2 id="parada-t" class="t-1" data-palabras>¿Línea parada?</h2>
+    <div class="parada__reloj" aria-hidden="true">
+      <p class="mono t-gris">Llevas en esta página</p>
+      <p class="parada__cifra" data-cronometro>00:00</p>
+    </div>
+    <div class="parada__texto">
+      <p class="t-entra">Si tu línea está parada, cada minuto ya cuesta dinero. Un urgente sale con vehículo y conductor solo para tu pieza, directo a planta.</p>
+      <div class="botones">
+        <a class="boton boton--senal" href={SITE.tel} data-magnetico>Llamar ahora <Icono nombre="phone" /></a>
+        <a class="enlace" href="/sectores/industria/">Transporte urgente para la industria <Icono nombre="arrow-right" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .parada {
+    overflow: hidden;
+  }
+  .parada__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: clamp(32px, 4vw, 56px);
+  }
+  .parada__dentro h2 {
+    grid-column: 1 / -1;
+  }
+  .parada__reloj {
+    grid-column: 1 / span 3;
+    display: grid;
+    gap: 6px;
+  }
+  .parada__cifra {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: clamp(5.5rem, 21vw, 21rem);
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    color: var(--senal);
+    font-variant-numeric: tabular-nums;
+  }
+  .parada__texto {
+    grid-column: 4;
+    align-self: end;
+    display: grid;
+    gap: 28px;
+    padding-left: var(--aire);
+  }
+  .parada__texto .botones {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  @media (max-width: 1000px) {
+    .parada__reloj,
+    .parada__texto {
+      grid-column: 1 / -1;
+      padding-left: 0;
+    }
+    .parada__texto {
+      max-width: 520px;
+    }
+  }
+</style>

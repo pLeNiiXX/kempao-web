@@ -1,0 +1,97 @@
+---
+// Capítulo 2 · La promesa. Manifiesto que se enciende palabra a palabra, con dos piezas flotantes:
+// una prueba de entrega (POD) de ejemplo y la ruta del símbolo.
+import Pod from '../Pod.astro';
+import logo from '../../data/logo.json';
+const { w, h, d } = logo.simbolo;
+---
+<section class="promesa banda banda--hormigon seccion" aria-labelledby="promesa-t">
+  <div class="contenedor promesa__dentro">
+    <h2 id="promesa-t" class="sr-only">La promesa de Kempao</h2>
+    <p class="mono etq promesa__etq"><b>Kempao</b> Desde el Gran Bilbao</p>
+    <p class="promesa__texto" data-enciende>
+      Vivimos de una sola cosa: que tu mercancía llegue a la hora que te dijimos. Sin rodeos, sin transbordos que nadie controla y con una persona al otro lado del teléfono cuando algo cambia.
+    </p>
+    <div class="promesa__piezas">
+      <div class="promesa__pod" data-paralaje="-12"><Pod /></div>
+      <div class="promesa__ruta" data-paralaje="10">
+        <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>
+        <p class="mono">De tu muelle al suyo</p>
+        <p class="promesa__ruta-t">Ruta directa y pocas manos.</p>
+      </div>
+    </div>
+    <a class="enlace promesa__enlace" href="/como-trabajamos/">Cómo trabajamos <span class="sr-only">: de tu aviso a la prueba de entrega</span></a>
+  </div>
+</section>
+
+<style>
+  .promesa__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: clamp(36px, 4vw, 56px);
+  }
+  .promesa__etq {
+    grid-column: 1 / -1;
+  }
+  .promesa__texto {
+    grid-column: 1 / span 3;
+    font-size: clamp(1.9rem, 4.2vw, 4.1rem);
+    font-stretch: 85%;
+    font-weight: 560;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    max-width: 22ch;
+  }
+  .promesa__piezas {
+    grid-column: 4;
+    grid-row: 2 / span 2;
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    padding-left: var(--aire);
+  }
+  .promesa__ruta {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    background: var(--tinta);
+    color: var(--blanco);
+  }
+  .promesa__ruta :global(svg) {
+    width: 44px;
+    fill: var(--senal);
+  }
+  .promesa__ruta .mono {
+    color: #a3a4a9;
+    margin-top: 8px;
+  }
+  .promesa__ruta-t {
+    font-size: 1.3rem;
+    font-stretch: 85%;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .promesa__enlace {
+    grid-column: 1;
+    justify-self: start;
+  }
+  @media (max-width: 900px) {
+    .promesa__dentro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .promesa__texto {
+      grid-column: 1 / -1;
+    }
+    .promesa__piezas {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .promesa__piezas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

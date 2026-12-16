@@ -1,0 +1,86 @@
+---
+// Cuándo te sirve: cuatro situaciones reales en una retícula de dos por dos, con el icono grande.
+import Icono from '../Icono.astro';
+import type { Caso } from '../../data/servicios';
+interface Props {
+  titulo: string;
+  casos: Caso[];
+}
+const { titulo, casos } = Astro.props;
+---
+<section class="cuando banda banda--blanco seccion" aria-labelledby="cuando-t">
+  <div class="contenedor">
+    <h2 id="cuando-t" class="t-2 cuando__t" data-palabras>{titulo}</h2>
+    <ul class:list={['cuando__reja', `cuando__reja--${casos.length}`]}>
+      {
+        casos.map((c, i) => (
+          <li class="cuando__caso" data-revela style={`--i:${i}`}>
+            <Icono nombre={c.icono} class="cuando__icono" />
+            <h3 class="t-4">{c.titulo}</h3>
+            <p class="t-gris">{c.texto}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cuando__t {
+    max-width: 18ch;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .cuando__reja {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--linea-carril);
+  }
+  .cuando__caso {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: 28px var(--aire) 8px;
+    min-height: 280px;
+  }
+  .cuando__caso:first-child {
+    padding-left: 0;
+  }
+  .cuando__caso :global(.cuando__icono) {
+    width: 40px;
+    height: 40px;
+    margin-bottom: clamp(24px, 4vw, 64px);
+  }
+  .cuando__caso:nth-child(odd) :global(.cuando__icono) {
+    color: var(--tinta);
+  }
+  .cuando__caso h3 {
+    max-width: 16ch;
+  }
+  .cuando__reja--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 900px) {
+    .cuando__reja,
+    .cuando__reja--3 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      row-gap: 12px;
+    }
+    .cuando__caso:nth-child(odd) {
+      padding-left: 0;
+    }
+    .cuando__caso {
+      min-height: 0;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--linea);
+    }
+  }
+  @media (max-width: 560px) {
+    .cuando__reja,
+    .cuando__reja--3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cuando__caso {
+      padding-left: 0;
+    }
+  }
+</style>

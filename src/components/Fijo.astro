@@ -1,0 +1,84 @@
+---
+// El botón fijo de la referencia («Get Neiden» abajo a la derecha), aquí «Pedir precio».
+// En móvil se convierte en una barra con los dos canales rápidos: llamar y WhatsApp.
+import Icono from './Icono.astro';
+import { SITE } from '../data/site';
+---
+<div class="fijo" data-fijo>
+  <a class="fijo__cta" href="/contacto/" data-magnetico>
+    <span class="mono">Pedir precio</span>
+    <span class="mono fijo__sub">Respondemos en minutos</span>
+    <span class="boton__mas" aria-hidden="true"></span>
+  </a>
+  <div class="fijo__movil">
+    <a class="boton boton--negro" href={SITE.tel}><span>Llamar</span> <Icono nombre="phone" /></a>
+    <a class="boton boton--senal" href={SITE.whatsapp} target="_blank" rel="noopener"><span>WhatsApp</span> <Icono nombre="whatsapp-logo" /></a>
+  </div>
+</div>
+
+<style>
+  .fijo {
+    position: fixed;
+    right: max(var(--gutter), calc((100% - var(--ancho)) / 2 + var(--gutter)));
+    bottom: 20px;
+    z-index: var(--z-fijo);
+    transition:
+      opacity 0.4s var(--ease),
+      translate 0.5s var(--ease);
+  }
+  .fijo.escondido {
+    opacity: 0;
+    translate: 0 20px;
+    pointer-events: none;
+  }
+  .fijo__cta {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 28px;
+    padding: 12px 16px 12px 18px;
+    background: var(--tinta);
+    color: var(--blanco);
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: background-color 0.3s var(--ease);
+  }
+  .fijo__cta:hover {
+    background: var(--asfalto-3);
+  }
+  .fijo__cta .boton__mas {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    color: var(--senal);
+  }
+  .fijo__sub {
+    font-size: 0.625rem;
+    color: #a3a4a9;
+  }
+  .fijo__movil {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .fijo {
+      inset: auto 0 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px max(8px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+      background: rgba(11, 11, 12, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .fijo__cta {
+      display: none;
+    }
+    .fijo__movil {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fijo__movil .boton {
+      min-height: 48px;
+      justify-content: center;
+      gap: 12px;
+    }
+  }
+</style>

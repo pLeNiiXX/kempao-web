@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from '../components/pagina/Cabecera.astro';
+import Icono from '../components/Icono.astro';
+import { GRUPOS, TODAS } from '../data/preguntas';
+import { faqNode } from '../lib/seo';
+
+const path = '/preguntas-frecuentes/';
+const crumbs = [{ name: 'Preguntas frecuentes', path }];
+---
+<Base
+  title="Preguntas frecuentes sobre transporte urgente | Kempao"
+  description="Zonas, recogida en el día, franjas horarias, carga completa o parcial, qué mercancía llevamos y cuál no. Respuestas cortas antes de pedir presupuesto."
+  path={path}
+  crumbs={crumbs}
+  schema={[faqNode(path, TODAS)]}
+>
+  <Cabecera crumbs={crumbs} h1="Preguntas frecuentes sobre transporte urgente y de mercancías" intro="Lo que nos preguntáis antes de pedir precio, contestado en corto. Si la tuya no está, escríbenos y te respondemos en minutos." />
+  <section class="pf banda banda--hormigon seccion">
+    <div class="contenedor pf__dentro">
+      <nav class="pf__indice" aria-label="Temas">
+        <p class="mono t-gris">Temas</p>
+        <ul>
+          {GRUPOS.map((g) => <li><a href={`#${g.id}`}>{g.titulo}</a></li>)}
+        </ul>
+      </nav>
+      <div class="pf__grupos">
+        {
+          GRUPOS.map((g) => (
+            <section class="pf__grupo" id={g.id} aria-labelledby={`${g.id}-t`}>
+              <h2 id={`${g.id}-t`} class="t-3">{g.titulo}</h2>
+              <div>
+                {g.faqs.map((f) => (
+                  <details data-acordeon>
+                    <summary>
+                      <span>{f.q}</span>
+                      <span class="pf__mas" aria-hidden="true" />
+                    </summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+        <a class="enlace" href="/contacto/">¿No está tu pregunta? Pide precio y pregúntanos <Icono nombre="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pf__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pf__indice {
+    position: sticky;
+    top: calc(var(--cab) + 40px);
+    align-self: start;
+    display: grid;
+    gap: 16px;
+    padding-right: var(--aire);
+  }
+  .pf__indice ul {
+    display: grid;
+    gap: 8px;
+  }
+  .pf__indice a {
+    font-size: 1.15rem;
+    font-weight: 560;
+    text-decoration: none;
+  }
+  .pf__indice a:hover {
+    text-decoration: underline;
+  }
+  .pf__grupos {
+    grid-column: 2 / span 3;
+    display: grid;
+    gap: clamp(56px, 7vw, 96px);
+    padding-left: var(--aire);
+    justify-items: start;
+  }
+  .pf__grupo {
+    width: 100%;
+    display: grid;
+    gap: 20px;
+    scroll-margin-top: calc(var(--cab) + 32px);
+  }
+  details {
+    border-bottom: 1px solid var(--linea-carril);
+    interpolate-size: allow-keywords;
+  }
+  details:first-child {
+    border-top: 1px solid var(--linea-carril);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: 1.3;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .pf__mas {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--linea-carril);
+    transition: rotate 0.45s var(--ease);
+  }
+  .pf__mas::before,
+  .pf__mas::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 12px;
+    height: 1.5px;
+    background: currentColor;
+    translate: -50% -50%;
+  }
+  .pf__mas::after {
+    rotate: 90deg;
+  }
+  details[open] .pf__mas {
+    rotate: 45deg;
+    background: var(--senal);
+    border-color: var(--senal);
+  }
+  details p {
+    padding: 0 60px 26px 0;
+    color: var(--texto-2);
+    max-width: 64ch;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.5s var(--ease),
+      content-visibility 0.5s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+  @media (max-width: 900px) {
+    .pf__dentro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .pf__indice {
+      position: static;
+    }
+    .pf__indice ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+    .pf__grupos {
+      grid-column: 1;
+      padding-left: 0;
+    }
+    details p {
+      padding-right: 0;
+    }
+  }
+</style>

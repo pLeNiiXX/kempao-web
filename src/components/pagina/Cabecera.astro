@@ -1,0 +1,93 @@
+---
+// Cabecera de las páginas interiores: asfalto, migas, H1 con la keyword, entradilla, «Pedir precio» y la ilustración.
+import Migas from '../Migas.astro';
+import Dibujo from '../Dibujo.astro';
+import Icono from '../Icono.astro';
+import { SITE } from '../../data/site';
+import type { Crumb } from '../../lib/seo';
+interface Props {
+  crumbs: Crumb[];
+  h1: string;
+  intro: string;
+  dibujo?: 'reloj' | 'bizkaia' | 'carga' | 'franja' | 'linea';
+  etiqueta?: string;
+  cta?: boolean;
+}
+const { crumbs, h1, intro, dibujo, etiqueta, cta = true } = Astro.props;
+---
+<section class:list={['pcab banda', { 'pcab--con-dibujo': dibujo }]} aria-labelledby="pcab-t">
+  <div class="contenedor pcab__dentro">
+    <div class="pcab__texto">
+      <Migas crumbs={crumbs} />
+      {etiqueta && <p class="mono pcab__etq">{etiqueta}</p>}
+      <h1 id="pcab-t" class="t-1 pcab__h1" data-palabras>{h1}</h1>
+      <p class="t-entra pcab__intro" data-revela>{intro}</p>
+      {
+        cta && (
+          <div class="botones" data-revela style="--i:2">
+            <a class="boton boton--senal" href="/contacto/" data-magnetico>
+              Pedir precio <span class="boton__mas" aria-hidden="true" />
+            </a>
+            <a class="boton boton--linea" href={SITE.whatsapp} target="_blank" rel="noopener">
+              WhatsApp <Icono nombre="whatsapp-logo" />
+            </a>
+          </div>
+        )
+      }
+    </div>
+    {dibujo && <div class="pcab__dibujo" data-revela style="--i:3"><Dibujo tipo={dibujo} /></div>}
+  </div>
+</section>
+
+<style>
+  .pcab {
+    padding-top: calc(var(--cab) + clamp(48px, 7vw, 104px));
+    padding-bottom: clamp(64px, 8vw, 120px);
+    overflow: hidden;
+  }
+  .pcab__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+  }
+  .pcab__texto {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  .pcab--con-dibujo .pcab__texto {
+    grid-column: 1 / span 3;
+    padding-right: var(--aire);
+  }
+  .pcab__etq {
+    color: var(--senal);
+  }
+  .pcab__h1 {
+    max-width: 17ch;
+    font-size: clamp(2.6rem, 6vw, 6rem);
+  }
+  .pcab__intro {
+    max-width: 46ch;
+    color: #c9cace;
+  }
+  .pcab__dibujo {
+    grid-column: 4;
+    padding-left: var(--aire);
+  }
+  @media (max-width: 900px) {
+    .pcab__dentro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .pcab--con-dibujo .pcab__texto {
+      grid-column: 1;
+      padding-right: 0;
+    }
+    .pcab__dibujo {
+      grid-column: 1;
+      padding-left: 0;
+      max-width: 340px;
+    }
+  }
+</style>

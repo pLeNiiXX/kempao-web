@@ -1,0 +1,623 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Kempao · sistema visual
+   Asfalto y hormigón, un solo acento (el amarillo del chaleco de alta visibilidad)
+   y la retícula de cuatro carriles que atraviesa toda la web.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@property --l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --asfalto: #0b0b0c;
+  --asfalto-2: #141416;
+  --asfalto-3: #1d1d20;
+  --hormigon: #ebeceb;
+  --hormigon-2: #dfe0df;
+  --blanco: #f8f8f7;
+  --tinta: #0b0b0c;
+  --senal: #d9ff3d;
+  --senal-2: #c8f01f;
+  --freno: #ff4a2e;
+
+  --fuente: 'Mona Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --ancho: 1440px;
+  --gutter: clamp(16px, 3.2vw, 44px);
+  --aire: clamp(14px, 1.5vw, 22px);
+  --seccion: clamp(88px, 11vw, 168px);
+  --cab: 64px;
+
+  --fs-1: clamp(2.9rem, 7.4vw, 7rem);
+  --fs-2: clamp(2.3rem, 5vw, 4.6rem);
+  --fs-3: clamp(1.65rem, 2.7vw, 2.5rem);
+  --fs-4: clamp(1.2rem, 1.5vw, 1.4rem);
+  --fs-cuerpo: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --fs-s: 0.9375rem;
+  --fs-xs: 0.8125rem;
+  --fs-mono: 0.75rem;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* capas: fondos de banda (auto) · luz del carril (2) · contenido (3) · botón fijo (40) · cabecera (50) · grano (60) */
+  --z-luz: 2;
+  --z-contenido: 3;
+  --z-fijo: 40;
+  --z-cab: 50;
+  --z-grano: 60;
+
+  color-scheme: dark;
+}
+
+/* ───────────── base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--cab) + 24px);
+  background: var(--asfalto);
+}
+body {
+  font-family: var(--fuente);
+  font-size: var(--fs-cuerpo);
+  font-weight: 420;
+  font-stretch: 100%;
+  line-height: 1.55;
+  color: var(--blanco);
+  background: var(--asfalto);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: inherit;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 2px solid var(--senal);
+  outline-offset: 3px;
+}
+.banda--hormigon :focus-visible,
+.banda--blanco :focus-visible,
+.banda--senal :focus-visible {
+  outline-color: var(--tinta);
+}
+/* el botón fijo flota sobre bandas de cualquier color: anillo doble para que el foco se vea siempre */
+.fijo :focus-visible {
+  outline: 2px solid var(--senal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--tinta);
+}
+::selection {
+  background: var(--senal);
+  color: var(--tinta);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--senal);
+  color: var(--tinta);
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--ease);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* ───────────── contenedor y bandas */
+.contenedor {
+  position: relative;
+  z-index: var(--z-contenido);
+  width: 100%;
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.seccion {
+  padding-block: var(--seccion);
+}
+
+.banda {
+  position: relative;
+  --fondo: var(--asfalto);
+  --texto: var(--blanco);
+  --texto-2: #a3a4a9;
+  --linea: rgba(255, 255, 255, 0.09);
+  --linea-carril: rgba(255, 255, 255, 0.16);
+  --superficie: var(--asfalto-2);
+  background: var(--fondo);
+  color: var(--texto);
+}
+.banda--hormigon {
+  --fondo: var(--hormigon);
+  --texto: var(--tinta);
+  --texto-2: #57595e;
+  --linea: rgba(11, 11, 12, 0.1);
+  --linea-carril: rgba(11, 11, 12, 0.2);
+  --superficie: var(--blanco);
+}
+.banda--blanco {
+  --fondo: var(--blanco);
+  --texto: var(--tinta);
+  --texto-2: #57595e;
+  --linea: rgba(11, 11, 12, 0.09);
+  --linea-carril: rgba(11, 11, 12, 0.18);
+  --superficie: var(--hormigon);
+}
+.banda--senal {
+  --fondo: var(--senal);
+  --texto: var(--tinta);
+  --texto-2: #2d3311;
+  --linea: rgba(11, 11, 12, 0.14);
+  --linea-carril: rgba(11, 11, 12, 0.3);
+  --superficie: var(--senal-2);
+}
+.banda--hormigon,
+.banda--blanco,
+.banda--senal {
+  color-scheme: light;
+}
+
+/* Los carriles: cuatro columnas con líneas finas; la central, discontinua como la de una carretera.
+   Ordenan el contenido (las columnas de texto se apoyan en ellas) y son la idea de la web. */
+.banda::before {
+  content: '';
+  position: absolute;
+  inset: 0 max(var(--gutter), calc((100% - var(--ancho)) / 2 + var(--gutter)));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--linea), var(--linea)) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--linea), var(--linea)) 25% 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--linea-carril) 0 18px, transparent 18px 40px) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--linea), var(--linea)) 75% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--linea), var(--linea)) 100% 0 / 1px 100% no-repeat;
+}
+.banda--sin-carriles::before {
+  display: none;
+}
+@media (max-width: 720px) {
+  .banda::before {
+    background:
+      linear-gradient(var(--linea), var(--linea)) 0 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(to bottom, var(--linea-carril) 0 18px, transparent 18px 40px) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--linea), var(--linea)) 100% 0 / 1px 100% no-repeat;
+  }
+}
+
+/* La luz del carril central: baja con el scroll (indicador de avance), por detrás del contenido */
+.luz-carril {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: var(--z-luz);
+  width: 2px;
+  height: 56px;
+  margin-left: -1px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--senal) 40%, var(--senal));
+  box-shadow: 0 0 18px 2px rgba(217, 255, 61, 0.45);
+  translate: 0 calc(var(--avance, 0) * (100vh - 56px));
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.js .luz-carril.activa {
+  opacity: 0.9;
+}
+
+/* Grano fijo, sin mezcla de capas: se rasteriza una vez */
+.grano {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grano);
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ───────────── tipografía */
+.t-1,
+.t-2,
+.t-3 {
+  font-stretch: 80%;
+  font-weight: 640;
+  letter-spacing: -0.028em;
+  line-height: 0.94;
+}
+.t-1 {
+  font-size: var(--fs-1);
+}
+.t-2 {
+  font-size: var(--fs-2);
+  line-height: 0.96;
+}
+.t-3 {
+  font-size: var(--fs-3);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.t-4 {
+  font-size: var(--fs-4);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.t-entra {
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+}
+.t-s {
+  font-size: var(--fs-s);
+}
+.t-xs {
+  font-size: var(--fs-xs);
+}
+.t-gris {
+  color: var(--texto-2);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+/* Etiqueta de hoja de ruta: [KMP / SERVICIOS]. Se usa poco (una cada tres secciones como mucho). */
+.etq {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto-2);
+}
+.etq b {
+  font-weight: 450;
+  color: var(--texto);
+}
+.etq::before {
+  content: '';
+  width: 22px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--senal) 0 4px, transparent 4px 7px);
+}
+.banda--hormigon .etq::before,
+.banda--blanco .etq::before {
+  background: repeating-linear-gradient(90deg, var(--tinta) 0 4px, transparent 4px 7px);
+}
+em {
+  font-style: italic;
+  font-stretch: 100%;
+}
+
+.texto-largo {
+  max-width: 64ch;
+}
+.texto-largo > * + * {
+  margin-top: 1.1em;
+}
+
+/* ───────────── botones (rectos, con «+», como en la referencia) */
+.boton {
+  --b-fondo: var(--blanco);
+  --b-texto: var(--tinta);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 56px;
+  padding: 0 20px 0 22px;
+  background: var(--b-fondo);
+  color: var(--b-texto);
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid var(--b-fondo);
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    scale 0.2s var(--ease);
+}
+.boton:active {
+  scale: 0.98;
+}
+.boton__mas {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: rotate 0.5s var(--ease);
+}
+.boton__mas::before,
+.boton__mas::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+}
+.boton__mas::after {
+  rotate: 90deg;
+}
+.boton:hover .boton__mas {
+  rotate: 90deg;
+}
+.boton .icono {
+  width: 18px;
+  height: 18px;
+}
+.boton--senal {
+  --b-fondo: var(--senal);
+  --b-texto: var(--tinta);
+}
+.boton--senal:hover {
+  --b-fondo: var(--blanco);
+}
+.boton--negro {
+  --b-fondo: var(--tinta);
+  --b-texto: var(--blanco);
+}
+.boton--negro:hover {
+  --b-fondo: var(--asfalto-3);
+}
+.boton--linea {
+  --b-fondo: transparent;
+  --b-texto: var(--texto, var(--blanco));
+  border-color: currentColor;
+}
+.boton--linea:hover {
+  --b-fondo: var(--texto, var(--blanco));
+  --b-texto: var(--fondo, var(--asfalto));
+  border-color: var(--texto, var(--blanco));
+}
+.banda--hormigon .boton--senal:hover,
+.banda--blanco .boton--senal:hover {
+  --b-fondo: var(--tinta);
+  --b-texto: var(--senal);
+}
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--linea-carril);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding-bottom: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.45s var(--ease);
+}
+.enlace:hover {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+.enlace .icono {
+  width: 16px;
+  height: 16px;
+  transition: translate 0.4s var(--ease);
+}
+.enlace:hover .icono {
+  translate: 4px 0;
+}
+
+.icono {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  flex: none;
+}
+
+/* ───────────── apariciones (sin JS todo se ve) */
+.js [data-revela] {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.9s var(--ease),
+    translate 1.1s var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-revela].visto {
+  opacity: 1;
+  translate: none;
+}
+/* palabras con máscara */
+.pm {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.pm .p {
+  display: inline-block;
+  translate: 0 108%;
+  transition: translate 1.05s var(--ease);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.visto .pm .p {
+  translate: none;
+}
+
+/* Texto que se enciende con el scroll (de gris a tinta), palabra a palabra */
+[data-enciende] .pe {
+  opacity: 0.45;
+  transition: opacity 0.25s linear;
+}
+[data-enciende] .pe.on {
+  opacity: 1;
+}
+
+/* ───────────── transición entre páginas: una persiana de muelle que se abre por lamas */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: vt-sale 0.6s var(--ease-io) both;
+}
+::view-transition-new(root) {
+  animation: vt-persiana 0.95s var(--ease) both;
+  mask-image: repeating-linear-gradient(to bottom, #000 0 var(--l), transparent var(--l) 72px);
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 var(--l), transparent var(--l) 72px);
+}
+::view-transition-group(cabecera) {
+  z-index: 50;
+}
+::view-transition-old(cabecera),
+::view-transition-new(cabecera) {
+  animation: none;
+}
+@keyframes vt-sale {
+  to {
+    opacity: 0.25;
+    transform: scale(0.97);
+    filter: brightness(0.6);
+  }
+}
+@keyframes vt-persiana {
+  from {
+    --l: 0px;
+  }
+  to {
+    --l: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .luz-carril {
+    display: none;
+  }
+  /* sin movimiento, lo que aparece al bajar ya está ahí */
+  .js [data-revela] {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* «Pausar el movimiento» (botón del pie): se para lo que se mueve solo */
+.pausa .marquesina__pista {
+  animation-play-state: paused !important;
+}

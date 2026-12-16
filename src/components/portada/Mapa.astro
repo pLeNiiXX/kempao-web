@@ -1,0 +1,278 @@
+---
+// Capítulo 7 · Dónde llegamos. Capítulo fijado con el mapa de puntos de la península (datos del IGN, scripts/mapas.mjs).
+// Paso 1: Bizkaia y sus cuatro vecinas. Paso 2: las rutas salen de Bilbao hacia toda la península.
+// Los destinos son puntos de referencia del mapa, no rutas regulares.
+import mapa from '../../data/mapa-espana.json';
+const destinos = [...mapa.destinos].sort((a, b) => a.largo - b.largo);
+const cercanos = ['Vitoria-Gasteiz', 'Donostia', 'Santander', 'Burgos'];
+const rotulados = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'A Coruña', 'Zaragoza', 'Málaga', 'Valladolid', 'Murcia', 'Oviedo'];
+// rótulo a la izquierda en el este de la península y en Santander (que queda justo a la izquierda de Bilbao)
+const derecha = (x: number, nombre = '') => x > mapa.w * 0.62 || nombre === 'Santander';
+---
+<section class="mapa banda" aria-labelledby="mapa-t" data-mapa>
+  <div class="mapa__fijo">
+    <div class="contenedor mapa__dentro">
+      <div class="mapa__texto">
+        <p class="mono etq"><b>Zona</b> Desde el Gran Bilbao</p>
+        <h2 id="mapa-t" class="t-2" data-palabras>De Bilbao a toda la península.</h2>
+        <div class="mapa__pasos">
+          <div class="mapa__paso" data-paso>
+            <p class="mono mapa__cuando">Distancia corta</p>
+            <p class="t-4">Bizkaia y sus cuatro vecinas</p>
+            <p class="t-gris">Araba, Gipuzkoa, Cantabria y Burgos. Rutas cortas, franjas ajustadas y la carga en las mismas manos.</p>
+          </div>
+          <div class="mapa__paso" data-paso>
+            <p class="mono mapa__cuando">Nacional</p>
+            <p class="t-4">Cualquier punto de la península</p>
+            <p class="t-gris">Carga completa o parcial, con la ruta definida antes de salir y una hora estimada desde que confirmas.</p>
+          </div>
+        </div>
+      </div>
+      <figure class="mapa__figura">
+        <svg viewBox={`0 0 ${mapa.w} ${mapa.h}`} role="img" aria-labelledby="mapa-desc">
+          <desc id="mapa-desc">Mapa de la península en puntos. Bizkaia en amarillo, sus provincias vecinas resaltadas y rutas que salen de Bilbao hacia las principales ciudades.</desc>
+          <path class="m-vecinos" d={mapa.vecinos} />
+          <path class="m-contorno" d={mapa.contorno} />
+          <path class="m-puntos m-resto" d={mapa.tramos.resto} style={`--paso:${mapa.paso}`} />
+          <path class="m-puntos m-limitrofes" d={mapa.tramos.limitrofes} style={`--paso:${mapa.paso}`} />
+          <path class="m-puntos m-bizkaia" d={mapa.tramos.bizkaia} style={`--paso:${mapa.paso}`} />
+          {destinos.map((d) => <path class="m-ruta" d={d.d} pathLength="1" data-ruta />)}
+          {destinos.map((d) => (
+            <g class:list={['m-dest', { 'm-dest--cerca': cercanos.includes(d.nombre), 'm-dest--rot': rotulados.includes(d.nombre) }]}>
+              <circle cx={d.x} cy={d.y} r="5" />
+              {(cercanos.includes(d.nombre) || rotulados.includes(d.nombre)) && (
+                <text x={derecha(d.x, d.nombre) ? d.x - 12 : d.x + 12} y={d.y + 5} text-anchor={derecha(d.x, d.nombre) ? 'end' : 'start'}>
+                  {d.nombre.toUpperCase()}
+                </text>
+              )}
+            </g>
+          ))}
+          <g class="m-bilbao">
+            <circle cx={mapa.bilbao[0]} cy={mapa.bilbao[1]} r="22" class="m-pulso" />
+            <circle cx={mapa.bilbao[0]} cy={mapa.bilbao[1]} r="9" />
+            <text x={mapa.bilbao[0]} y={mapa.bilbao[1] - 30} text-anchor="middle">BILBAO</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mapa {
+    height: 260vh;
+  }
+  .mapa__fijo {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .mapa__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    padding-top: var(--cab);
+  }
+  .mapa__texto {
+    display: grid;
+    gap: 26px;
+    align-content: center;
+    padding-right: var(--aire);
+  }
+  .mapa__texto .t-2 {
+    font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  }
+  .mapa__pasos {
+    display: grid;
+  }
+  .mapa__paso {
+    display: grid;
+    gap: 10px;
+    transition:
+      opacity 0.5s var(--ease),
+      translate 0.6s var(--ease);
+  }
+  .mapa__pasos {
+    gap: 28px;
+  }
+  /* con JS los dos pasos se superponen y se turnan; sin JS o sin movimiento se leen uno debajo de otro */
+  :global(.js) .mapa__pasos {
+    gap: 0;
+  }
+  :global(.js) .mapa__paso {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 0 16px;
+  }
+  :global(.js) .mapa__paso:global(.activo) {
+    opacity: 1;
+    translate: none;
+  }
+  .mapa__cuando {
+    color: var(--senal);
+  }
+  .mapa__figura {
+    grid-column: 2 / span 3;
+    padding-left: var(--aire);
+  }
+  .mapa__figura svg {
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - var(--cab) - 80px);
+    overflow: visible;
+  }
+  :global(html:not(.js)) .mapa {
+    height: auto;
+  }
+  :global(html:not(.js)) .mapa__fijo {
+    position: relative;
+    height: auto;
+    padding-block: var(--seccion);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa {
+      height: auto;
+    }
+    .mapa__fijo {
+      position: relative;
+      height: auto;
+      padding-block: var(--seccion);
+    }
+    :global(.js) .mapa__pasos {
+      gap: 28px;
+    }
+    :global(.js) .mapa__paso {
+      grid-area: auto;
+      opacity: 1;
+      translate: none;
+    }
+  }
+  @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .mapa {
+      height: 230vh;
+    }
+  }
+  @media (max-width: 900px) {
+    .mapa__dentro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-content: center;
+    }
+    .mapa__texto {
+      gap: 14px;
+      padding-right: 0;
+    }
+    .mapa__figura {
+      grid-column: 1;
+      padding-left: 0;
+    }
+    .mapa__figura svg {
+      max-height: 46svh;
+    }
+  }
+</style>
+
+<style is:global>
+  .m-vecinos {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.07);
+    stroke-width: 1;
+  }
+  .m-contorno {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1;
+  }
+  .m-puntos {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 4.6;
+    stroke-dasharray: 0 var(--paso);
+    transition:
+      stroke 0.8s var(--ease),
+      opacity 0.8s var(--ease);
+  }
+  .m-resto {
+    stroke: rgba(255, 255, 255, 0.5);
+  }
+  .m-limitrofes {
+    stroke: rgba(255, 255, 255, 0.85);
+  }
+  .m-bizkaia {
+    stroke: var(--senal);
+  }
+  [data-fase='0'] .m-resto {
+    stroke: rgba(255, 255, 255, 0.16);
+  }
+  [data-fase='0'] .m-limitrofes {
+    stroke: rgba(255, 255, 255, 0.95);
+  }
+  .m-ruta {
+    fill: none;
+    stroke: var(--senal);
+    stroke-width: 1.6;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+  .m-dest circle {
+    fill: var(--asfalto);
+    stroke: var(--blanco);
+    stroke-width: 1.6;
+  }
+  .m-dest text,
+  .m-bilbao text {
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    fill: var(--blanco);
+  }
+  .m-dest {
+    transition: opacity 0.6s var(--ease);
+  }
+  [data-fase='0'] .m-dest:not(.m-dest--cerca) {
+    opacity: 0;
+  }
+  .m-bilbao circle {
+    fill: var(--senal);
+  }
+  .m-bilbao text {
+    fill: var(--senal);
+    font-size: 17px;
+  }
+  .m-pulso {
+    fill: none !important;
+    stroke: var(--senal);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulso 2.4s var(--ease) infinite;
+  }
+  @keyframes pulso {
+    from {
+      opacity: 0.9;
+      scale: 0.4;
+    }
+    to {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+  .pausa .m-pulso {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-pulso {
+      animation: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .m-dest text,
+    .m-bilbao text {
+      font-size: 22px;
+    }
+  }
+</style>

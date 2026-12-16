@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/portada/Hero.astro';
+import Marquesina from '../components/portada/Marquesina.astro';
+import Promesa from '../components/portada/Promesa.astro';
+import LoQueCambia from '../components/portada/LoQueCambia.astro';
+import Servicios from '../components/portada/Servicios.astro';
+import LineaParada from '../components/portada/LineaParada.astro';
+import Fases from '../components/Fases.astro';
+import Mapa from '../components/portada/Mapa.astro';
+import EnRuta from '../components/portada/EnRuta.astro';
+import Preguntas from '../components/Preguntas.astro';
+import { FAQ_PORTADA, SERVICIOS } from '../data/servicios';
+import { faqNode, servicioNode } from '../lib/seo';
+
+const title = 'Kempao | Empresa de transporte en Bilbao y Bizkaia';
+const description =
+  'Transporte de mercancías desde Bilbao: urgentes con vehículo dedicado, reparto por Bizkaia, envíos a toda la península y última milla. POD en cada entrega.';
+const schema = [faqNode('/', FAQ_PORTADA), ...SERVICIOS.map((s) => servicioNode(`/${s.slug}/`, s.nombre, s.serviceType, s.intro, s.zona))];
+---
+<Base title={title} description={description} path="/" schema={schema} pagina="p-portada">
+  <Hero />
+  <Marquesina />
+  <Promesa />
+  <LoQueCambia />
+  <Servicios />
+  <LineaParada />
+  <Fases />
+  <Mapa />
+  <EnRuta />
+  <Preguntas faqs={FAQ_PORTADA} titulo="Lo que nos preguntáis antes de pedir precio" enlaceTodas />
+</Base>
+<script>
+  import '../scripts/portada.ts';
+</script>

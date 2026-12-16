@@ -1,0 +1,38 @@
+---
+// Aviso legal. Los datos del titular salen de SITE; mientras SITE.titular sea null se muestra un aviso.
+import Legal from '../components/Legal.astro';
+import { SITE } from '../data/site';
+---
+<Legal title="Aviso legal y datos del titular de la web de Kempao" description="Datos identificativos del titular de kempao.es, condiciones de uso de la web, propiedad intelectual y legislación aplicable, conforme a la LSSI-CE española." path="/aviso-legal/" h1="Aviso legal" actualizado="1 de octubre de 2026">
+  <h2>Datos identificativos</h2>
+  <p>En cumplimiento de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), estos son los datos del titular de este sitio web:</p>
+  {
+    SITE.titular ? (
+      <dl>
+        <dt>Titular</dt>
+        <dd>{SITE.titular}</dd>
+        <dt>Nombre comercial</dt>
+        <dd>{SITE.nombre}</dd>
+        <dt>NIF</dt>
+        <dd>{SITE.nif}</dd>
+        <dt>Domicilio</dt>
+        <dd>{SITE.domicilio}</dd>
+        <dt>Teléfono</dt>
+        <dd>{SITE.telefono}</dd>
+        {SITE.email && <><dt>Correo</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></>}
+      </dl>
+    ) : (
+      <p class="legal-aviso">Los datos del titular (razón social, NIF y domicilio) se publicarán en esta página antes de poner la web en marcha. Mientras tanto, puedes contactar con Kempao en el {SITE.telefono}.</p>
+    )
+  }
+  <h2>Objeto</h2>
+  <p>Esta web informa sobre los servicios de transporte de mercancías por carretera de Kempao (urgente, regional, nacional y última milla) y sobre cómo pedir precio.</p>
+  <h2>Condiciones de uso</h2>
+  <p>Quien navega por esta web se compromete a hacer un uso adecuado y lícito de ella y de sus contenidos. Kempao puede modificar la información de la web cuando lo considere oportuno, sin necesidad de aviso previo.</p>
+  <h2>Propiedad intelectual e industrial</h2>
+  <p>Los textos, el logotipo, el diseño y el código de esta web pertenecen a Kempao o a quien le haya autorizado su uso. No se pueden reproducir, distribuir ni transformar sin permiso por escrito. Los mapas se han elaborado con datos del Instituto Geográfico Nacional (IGN) y de Natural Earth.</p>
+  <h2>Responsabilidad</h2>
+  <p>Kempao no se hace responsable del mal uso de los contenidos ni de los daños que pudieran derivarse de interrupciones técnicas ajenas a su control. Los enlaces a servicios de terceros (WhatsApp, LinkedIn) se ofrecen por comodidad; Kempao no controla su contenido.</p>
+  <h2>Legislación aplicable</h2>
+  <p>Estas condiciones se rigen por la legislación española. Para cualquier controversia, las partes se someten a los juzgados y tribunales que correspondan conforme a la ley.</p>
+</Legal>

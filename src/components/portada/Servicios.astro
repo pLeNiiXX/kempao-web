@@ -1,0 +1,136 @@
+---
+// Capítulo 4 · Cuatro maneras de llegar a tiempo. Título fijo a la izquierda y los cuatro servicios a la derecha,
+// cada uno con su ilustración animada, sus etiquetas y el enlace a su página.
+import Dibujo from '../Dibujo.astro';
+import Icono from '../Icono.astro';
+import { SERVICIOS } from '../../data/servicios';
+---
+<section class="servicios banda banda--blanco seccion" id="servicios" aria-labelledby="servicios-t">
+  <div class="contenedor servicios__dentro">
+    <div class="servicios__fijo">
+      <p class="mono etq"><b>Servicios</b></p>
+      <h2 id="servicios-t" class="t-2" data-palabras>Cuatro maneras de llegar a tiempo.</h2>
+      <p class="t-gris servicios__sub">Elige por urgencia y distancia. Si dudas, te decimos cuál conviene y por qué.</p>
+      <a class="boton boton--negro" href="/contacto/" data-magnetico>Pedir precio <span class="boton__mas" aria-hidden="true"></span></a>
+    </div>
+    <ol class="servicios__lista">
+      {
+        SERVICIOS.map((s) => (
+          <li class="servicio">
+            <div class="servicio__cab">
+              <p class="mono servicio__num">{s.num} /</p>
+              <h3 class="t-3">{s.nombre}</h3>
+              <p class="mono t-gris servicio__lema">{s.lema}</p>
+            </div>
+            <div class="servicio__cuerpo">
+              <Dibujo tipo={s.dibujo} />
+              <div class="servicio__info">
+                <p>{s.resumen}</p>
+                <ul class="chips">
+                  {s.etiquetas.map((e) => (
+                    <li class="chip">{e}</li>
+                  ))}
+                </ul>
+                <a class="enlace" href={`/${s.slug}/`}>
+                  {s.ancla.charAt(0).toUpperCase() + s.ancla.slice(1)}
+                  <Icono nombre="arrow-right" />
+                </a>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .servicios__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .servicios__fijo {
+    position: sticky;
+    top: calc(var(--cab) + 40px);
+    align-self: start;
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    padding-right: var(--aire);
+  }
+  .servicios__fijo .t-2 {
+    font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  }
+  .servicios__sub {
+    max-width: 30ch;
+  }
+  .servicios__lista {
+    grid-column: 2 / span 3;
+    display: grid;
+    gap: clamp(72px, 9vw, 140px);
+  }
+  .servicio__cab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 6px 0;
+    align-items: end;
+    padding: 0 0 22px var(--aire);
+    border-bottom: 1px solid var(--linea);
+  }
+  .servicio__num {
+    grid-column: 1;
+    color: var(--texto-2);
+  }
+  .servicio__cab h3 {
+    grid-column: 1 / -1;
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+  }
+  .servicio__lema {
+    grid-column: 1 / -1;
+  }
+  .servicio__cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .servicio__cuerpo :global(.dibujo) {
+    margin-top: 22px;
+  }
+  .servicio__info {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+    padding: 22px var(--aire) 0;
+  }
+  .servicio__info p {
+    max-width: 44ch;
+    font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
+    line-height: 1.45;
+  }
+  .servicio__info .enlace {
+    justify-self: start;
+  }
+  @media (max-width: 1000px) {
+    .servicios__dentro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 64px;
+    }
+    .servicios__fijo {
+      position: static;
+      padding-right: 0;
+    }
+    .servicios__lista {
+      grid-column: 1;
+    }
+    .servicio__cab {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .servicio__cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .servicio__info {
+      padding-inline: 0;
+    }
+  }
+</style>

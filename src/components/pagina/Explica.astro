@@ -1,0 +1,97 @@
+---
+// Un bloque de explicación propio de cada servicio: titular, entradilla y, si hay, dos columnas que se comparan.
+interface Props {
+  titulo: string;
+  texto: string;
+  columnas?: { titulo: string; texto: string }[];
+}
+const { titulo, texto, columnas } = Astro.props;
+---
+<section class="explica banda banda--hormigon seccion" aria-labelledby="explica-t">
+  <div class="contenedor explica__dentro">
+    <h2 id="explica-t" class="t-2 explica__t" data-palabras>{titulo}</h2>
+    <p class="t-entra explica__texto" data-revela>{texto}</p>
+    {
+      columnas && (
+        <div class="explica__cols">
+          {columnas.map((c, i) => (
+            <article class:list={['explica__col', { 'explica__col--kmp': i === columnas.length - 1 }]} data-revela style={`--i:${i + 1}`}>
+              <h3 class="t-3">{c.titulo}</h3>
+              <p>{c.texto}</p>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .explica__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: clamp(28px, 3vw, 44px);
+  }
+  .explica__t {
+    grid-column: 1 / span 3;
+    max-width: 18ch;
+  }
+  .explica__texto {
+    grid-column: 2 / span 2;
+    padding-left: var(--aire);
+    max-width: 44ch;
+  }
+  .explica__cols {
+    grid-column: 2 / span 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-top: clamp(16px, 3vw, 40px);
+    padding-left: var(--aire);
+  }
+  .explica__col {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    min-height: 300px;
+    padding: clamp(24px, 2.4vw, 36px);
+    background: var(--hormigon-2);
+  }
+  .explica__col .t-3 {
+    margin-bottom: auto;
+    max-width: 12ch;
+  }
+  .explica__col p {
+    margin-top: clamp(40px, 6vw, 96px);
+    color: #45474c;
+  }
+  .explica__col--kmp {
+    background: var(--tinta);
+    color: var(--blanco);
+  }
+  .explica__col--kmp p {
+    color: #c9cace;
+  }
+  .explica__col--kmp .t-3 {
+    color: var(--senal);
+  }
+  @media (max-width: 900px) {
+    .explica__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .explica__t,
+    .explica__texto,
+    .explica__cols {
+      grid-column: 1;
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 620px) {
+    .explica__cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .explica__col {
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+// De «lo necesito» a «entregado»: acordeón horizontal a lo Kora (se abre al pasar el ratón, con clic o con las flechas).
+// En móvil se ven las cuatro fases abiertas, una debajo de otra.
+import Icono from './Icono.astro';
+interface Props {
+  titulo?: string;
+  id?: string;
+}
+const { titulo = 'De «lo necesito» a «entregado».', id = 'fases' } = Astro.props;
+const fases = [
+  { verbo: 'Hablamos', icono: 'chat-circle-text', texto: 'Nos dices origen, destino, volumen y franja. Te respondemos en minutos con la hora de recogida y el vehículo.' },
+  { verbo: 'Planificamos', icono: 'path', texto: 'Ruta directa, la mínima manipulación y un gestor asignado que coordina accesos, muelles y papeles.' },
+  { verbo: 'En ruta', icono: 'truck', texto: 'Recogemos en la franja acordada. Si algo cambia por el camino, te avisamos antes de que sea un problema.' },
+  { verbo: 'Entregado', icono: 'seal-check', texto: 'Descarga, firma y POD al cierre: sabes cuándo llegó y quién lo recibió.' },
+];
+---
+<section class="fases banda seccion" aria-labelledby={`${id}-t`}>
+  <div class="contenedor">
+    <h2 id={`${id}-t`} class="t-2 fases__titulo" data-palabras>{titulo}</h2>
+    <ol class="fases__lista" data-fases>
+      {
+        fases.map((f, i) => (
+          <li class:list={['fase', { abierta: i === 0 }]} data-fase>
+            <h3>
+              <button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${id}-${i}`}>
+                <span class="mono fase__num">0{i + 1}</span>
+                <span class="fase__verbo">{f.verbo}</span>
+              </button>
+            </h3>
+            <div class="fase__cuerpo" id={`${id}-${i}`}>
+              <Icono nombre={f.icono} class="fase__icono" />
+              <p>{f.texto}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .fases__titulo {
+    max-width: 16ch;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .fases__lista {
+    display: flex;
+    gap: 10px;
+    min-height: 460px;
+  }
+  .fase {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--asfalto-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition:
+      flex-grow 0.7s var(--ease),
+      background-color 0.5s var(--ease);
+  }
+  .fase.abierta {
+    flex-grow: 3;
+    background: var(--asfalto-3);
+  }
+  .fase h3 {
+    display: contents;
+  }
+  .fase button {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    flex: 1;
+    width: 100%;
+    padding: 24px;
+    text-align: left;
+  }
+  .fase__num {
+    color: var(--senal);
+  }
+  .fase__verbo {
+    font-size: clamp(1.4rem, 2.2vw, 2.2rem);
+    font-stretch: 80%;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .fase__cuerpo {
+    display: grid;
+    gap: 18px;
+    padding: 0 24px 26px;
+    max-width: 46ch;
+    transition:
+      opacity 0.4s var(--ease),
+      translate 0.6s var(--ease);
+  }
+  /* sin JavaScript se ven las cuatro fases abiertas; con JS, solo la activa (las demás quedan inertes) */
+  :global(.js) .fase:not(.abierta) .fase__cuerpo {
+    opacity: 0;
+    translate: 0 12px;
+    pointer-events: none;
+  }
+  .fase.abierta .fase__cuerpo {
+    transition-delay: 0.2s;
+  }
+  :global(html:not(.js)) .fase {
+    flex-grow: 1;
+  }
+  .fase.abierta .fase__verbo {
+    font-size: clamp(2rem, 3.4vw, 3.4rem);
+  }
+  .fase__cuerpo :global(.fase__icono) {
+    width: 32px;
+    height: 32px;
+    color: var(--senal);
+  }
+  .fase__cuerpo p {
+    color: #c9cace;
+  }
+  @media (max-width: 860px) {
+    .fases__lista {
+      flex-direction: column;
+      min-height: 0;
+    }
+    .fase,
+    .fase.abierta {
+      flex-grow: 0;
+    }
+    .fase button {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 16px;
+      cursor: default;
+      padding-bottom: 12px;
+    }
+    .fase .fase__verbo,
+    .fase.abierta .fase__verbo {
+      font-size: 1.9rem;
+    }
+    .fase__cuerpo,
+    :global(.js) .fase:not(.abierta) .fase__cuerpo {
+      opacity: 1;
+      translate: none;
+      pointer-events: auto;
+      grid-template-columns: 32px minmax(0, 1fr);
+    }
+  }
+</style>

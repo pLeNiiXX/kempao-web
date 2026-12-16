@@ -1,0 +1,66 @@
+---
+// La única marquesina de la portada: lo que se cumple en cada servicio (todo sale de lo que Kempao ya promete).
+import logo from '../../data/logo.json';
+const items = ['Vehículo dedicado', 'Ruta directa', 'Pocas manos', 'POD al entregar', 'Gestor asignado', 'Franjas pactadas', 'Mercancía en seco'];
+const { w, h, d } = logo.simbolo;
+---
+<div class="marquesina banda banda--sin-carriles" role="region" aria-label="Lo que se cumple en cada envío">
+  <ul class="sr-only">{items.map((t) => <li>{t}</li>)}</ul>
+  <div class="marquesina__pista" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquesina__grupo">
+          {items.map((t) => (
+            <span class="marquesina__item">
+              <svg viewBox={`0 0 ${w} ${h}`}><path d={d} /></svg>
+              {t}
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquesina {
+    overflow: hidden;
+    padding-block: 22px;
+    border-block: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .marquesina__pista {
+    display: flex;
+    width: max-content;
+    animation: marquesina 46s linear infinite;
+  }
+  .marquesina__grupo {
+    display: flex;
+    flex: none;
+  }
+  .marquesina__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding-right: 56px;
+    font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+    font-stretch: 80%;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .marquesina__item :global(svg) {
+    width: 0.8em;
+    height: 0.8em;
+    fill: var(--senal);
+  }
+  @keyframes marquesina {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquesina__pista {
+      animation: none;
+    }
+  }
+</style>

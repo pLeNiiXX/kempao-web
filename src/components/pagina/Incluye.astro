@@ -1,0 +1,103 @@
+---
+// Qué incluye: la lista de lo que se cumple, en asfalto, junto a una POD de ejemplo.
+import Icono from '../Icono.astro';
+import Pod from '../Pod.astro';
+interface Props {
+  titulo?: string;
+  items: string[];
+}
+const { titulo = 'Qué incluye cada servicio', items } = Astro.props;
+---
+<section class="incluye banda seccion" aria-labelledby="incluye-t">
+  <div class="contenedor incluye__dentro">
+    <h2 id="incluye-t" class="t-2 incluye__t" data-palabras>{titulo}</h2>
+    <ul class="incluye__lista">
+      {
+        items.map((t, i) => (
+          <li data-revela style={`--i:${i}`}>
+            <Icono nombre="check" class="incluye__check" />
+            <span>{t}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="incluye__pod" data-revela style="--i:3"><Pod oscuro /></div>
+  </div>
+</section>
+
+<style>
+  .incluye__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: clamp(40px, 5vw, 72px);
+  }
+  .incluye__t {
+    grid-column: 1 / span 3;
+    max-width: 14ch;
+  }
+  .incluye__lista {
+    grid-column: 1 / span 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--linea);
+  }
+  .incluye__lista li {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    padding: 24px var(--aire) 28px;
+    border-bottom: 1px solid var(--linea);
+    font-size: var(--fs-4);
+    font-weight: 520;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .incluye__lista li:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+  .incluye__lista :global(.incluye__check) {
+    width: 22px;
+    height: 22px;
+    padding: 3px;
+    background: var(--senal);
+    color: var(--tinta);
+  }
+  .incluye__pod {
+    grid-column: 4;
+    grid-row: 2;
+    padding-left: var(--aire);
+    align-self: start;
+  }
+  @media (max-width: 1000px) {
+    .incluye__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .incluye__t,
+    .incluye__lista {
+      grid-column: 1;
+    }
+    .incluye__lista {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .incluye__lista li:nth-child(3n + 1) {
+      padding-left: var(--aire);
+    }
+    .incluye__lista li:nth-child(odd) {
+      padding-left: 0;
+    }
+    .incluye__pod {
+      grid-column: 1;
+      grid-row: auto;
+      padding-left: 0;
+      max-width: 320px;
+    }
+  }
+  @media (max-width: 560px) {
+    .incluye__lista {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .incluye__lista li {
+      padding-left: 0 !important;
+    }
+  }
+</style>

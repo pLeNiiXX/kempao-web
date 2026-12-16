@@ -1,0 +1,276 @@
+---
+// Capítulo 1 · Carretera de noche. WebGL a pantalla completa (scripts/carretera.ts), KEMPAO a todo el ancho y,
+// arriba, los cuatro carriles etiquetados con los cuatro servicios (son enlaces de verdad).
+import logo from '../../data/logo.json';
+import Icono from '../Icono.astro';
+import { NAV, SITE } from '../../data/site';
+const { w, h, letras } = logo.letras;
+---
+<section class="hero banda" aria-labelledby="hero-t" data-sin-fijo>
+  <canvas class="hero__cine" data-carretera aria-hidden="true"></canvas>
+  <div class="hero__velo" aria-hidden="true"></div>
+  <div class="contenedor hero__dentro">
+    <nav class="hero__carriles" aria-label="Accesos a los servicios">
+      <ul>
+        {
+          NAV.map((n) => (
+            <li>
+              <a href={n.href} class="mono">
+                <span class="hero__num">{n.num}</span> {n.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hero__marca">
+      <svg class="hero__palabra" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" data-palabra>
+        {letras.map((l, i) => <path class="hero__letra" style={`--i:${i}`} d={l.d} />)}
+      </svg>
+      <p class="hero__lema" data-lema><span>Hora que damos, hora que cumplimos.</span></p>
+    </div>
+
+    <div class="hero__pie">
+      <button class="hero__pausa mono" type="button" aria-pressed="false" data-pausa>
+        <Icono nombre="pause" class="hero__pausa-p" /><Icono nombre="play" class="hero__pausa-r" /> Pausar el movimiento
+      </button>
+      <h1 id="hero-t" class="hero__h1">
+        <span>Empresa de transporte en Bilbao y Bizkaia.</span> Nos lo dices hoy, llega cuando dijimos.
+      </h1>
+      <div class="botones hero__botones">
+        <a class="boton boton--senal" href="/contacto/" data-magnetico>Pedir precio <span class="boton__mas" aria-hidden="true"></span></a>
+        <a class="boton boton--linea" href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp <Icono nombre="whatsapp-logo" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    isolation: isolate;
+    min-height: 100svh;
+    min-height: max(640px, 100svh);
+    display: flex;
+    overflow: hidden;
+    --fondo: #050506;
+  }
+  .hero::before {
+    z-index: 1;
+  }
+  .hero__cine {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.4s var(--ease);
+    background: #050506;
+  }
+  .hero__cine:global(.lista) {
+    opacity: 1;
+  }
+  .hero__velo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(5, 5, 6, 0.75), transparent 22%),
+      linear-gradient(to top, rgba(5, 5, 6, 0.85), transparent 38%);
+  }
+  .hero__dentro {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    min-height: inherit;
+    padding-top: var(--cab);
+    padding-bottom: clamp(28px, 4vw, 52px);
+  }
+  .hero__carriles ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hero__carriles a {
+    display: flex;
+    gap: 10px;
+    padding: 18px var(--aire);
+    text-decoration: none;
+    color: rgba(248, 248, 247, 0.72);
+    transition: color 0.3s;
+  }
+  .hero__carriles li:first-child a {
+    padding-left: 0;
+  }
+  .hero__carriles a:hover {
+    color: var(--blanco);
+  }
+  .hero__num {
+    color: var(--senal);
+  }
+
+  .hero__marca {
+    position: relative;
+    padding-top: clamp(16px, 3vw, 40px);
+  }
+  .hero__palabra {
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    fill: rgba(248, 248, 247, 0.94);
+  }
+  .hero__palabra :global(.hero__letra) {
+    transform-box: fill-box;
+  }
+  :global(.js) .hero__palabra :global(.hero__letra) {
+    transform: translateY(108%);
+    transition: transform 1.3s var(--ease);
+    transition-delay: calc(0.15s + var(--i) * 70ms);
+  }
+  :global(.js .hero.entra .hero__letra) {
+    transform: none;
+  }
+  .hero__lema {
+    margin-top: clamp(14px, 1.6vw, 24px);
+    text-align: right;
+    font-size: clamp(1.15rem, 2.6vw, 2.6rem);
+    font-style: italic;
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    color: var(--senal);
+    white-space: nowrap;
+  }
+  /* la frase sube desde detrás de una máscara, después de las letras */
+  .hero__lema {
+    overflow: hidden;
+    padding-bottom: 0.12em;
+  }
+  .hero__lema span {
+    display: inline-block;
+  }
+  :global(.js) .hero__lema span {
+    translate: 0 110%;
+    transition: translate 1.2s var(--ease) 0.8s;
+  }
+  :global(.js .hero.entra .hero__lema span) {
+    translate: none;
+  }
+
+  .hero__pie {
+    grid-row: 4;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+  }
+  .hero__pausa {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    color: rgba(248, 248, 247, 0.6);
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .hero__pausa:hover {
+    color: var(--blanco);
+  }
+  .hero__pausa :global(.icono) {
+    width: 16px;
+    height: 16px;
+  }
+  .hero__pausa :global(.hero__pausa-r),
+  :global(.pausa) .hero__pausa :global(.hero__pausa-p) {
+    display: none;
+  }
+  :global(.pausa) .hero__pausa :global(.hero__pausa-r) {
+    display: block;
+  }
+  :global(html:not(.js)) .hero__pausa {
+    display: none;
+  }
+  .hero__h1 {
+    grid-row: 1;
+    grid-column: 2 / span 2;
+    max-width: 30ch;
+    padding-left: var(--aire);
+    font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.6rem);
+    font-weight: 460;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: rgba(248, 248, 247, 0.8);
+  }
+  .hero__h1 span {
+    color: var(--blanco);
+    font-weight: 600;
+  }
+  .hero__botones {
+    grid-row: 1;
+    grid-column: 4;
+    flex-direction: column;
+    padding-left: var(--aire);
+  }
+  .hero__botones .boton {
+    width: 100%;
+  }
+
+  @media (max-width: 1100px) {
+    .hero__pie {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+    }
+    .hero__botones {
+      padding-left: 0;
+    }
+    .hero__h1 {
+      grid-column: 1;
+      padding-left: 0;
+    }
+    .hero__botones {
+      grid-column: 2;
+    }
+    .hero__pausa {
+      grid-row: 2;
+    }
+  }
+  @media (max-width: 720px) {
+    .hero__carriles ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero__carriles li:nth-child(odd) a {
+      padding-left: 0;
+    }
+    .hero__carriles a {
+      padding-block: 12px;
+    }
+    .hero__lema {
+      text-align: left;
+      white-space: normal;
+    }
+    .hero__pie {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__botones {
+      grid-row: auto;
+      grid-column: 1;
+      flex-direction: row;
+    }
+    .hero__h1 {
+      grid-row: auto;
+    }
+    .hero__pausa {
+      grid-row: auto;
+      order: 3;
+    }
+    .hero__botones .boton {
+      flex: 1 1 0;
+      width: auto;
+    }
+  }
+</style>

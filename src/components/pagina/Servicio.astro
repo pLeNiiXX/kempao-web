@@ -1,0 +1,31 @@
+---
+// Plantilla de las páginas de servicio y de sector.
+import Base from '../../layouts/Base.astro';
+import Cabecera from './Cabecera.astro';
+import Cuando from './Cuando.astro';
+import Incluye from './Incluye.astro';
+import Explica from './Explica.astro';
+import Destinos from './Destinos.astro';
+import Relacionados from './Relacionados.astro';
+import Fases from '../Fases.astro';
+import Preguntas from '../Preguntas.astro';
+import type { Servicio } from '../../data/servicios';
+import { faqNode, servicioNode } from '../../lib/seo';
+interface Props {
+  s: Servicio;
+  crumbs: { name: string; path: string }[];
+}
+const { s, crumbs } = Astro.props;
+const path = `/${s.slug}/`;
+const schema = [servicioNode(path, s.nombre, s.serviceType, s.intro, s.zona), faqNode(path, s.faqs)];
+---
+<Base title={s.title} description={s.description} path={path} crumbs={crumbs} schema={schema}>
+  <Cabecera crumbs={crumbs} h1={s.h1} intro={s.intro} dibujo={s.dibujo} etiqueta={s.num ? `${s.num} / ${s.nombre}` : undefined} />
+  <Cuando titulo={s.cuando.titulo} casos={s.cuando.casos} />
+  <Incluye titulo={s.incluyeTitulo} items={s.incluye} />
+  {s.explica && <Explica titulo={s.explica.titulo} texto={s.explica.texto} columnas={s.explica.columnas} />}
+  {s.destinos && <Destinos titulo={s.destinos.titulo} texto={s.destinos.texto} grupos={s.destinos.grupos} />}
+  <Fases titulo="Así funciona, de principio a fin." />
+  <Preguntas faqs={s.faqs} titulo={s.preguntasTitulo} enlaceTodas />
+  <Relacionados slugs={s.relacionados} />
+</Base>

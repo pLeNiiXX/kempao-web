@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { SERVICIOS } from '../data/servicios';
+---
+<Base title="Esta dirección no está en la ruta | Kempao" description="La página que buscas no existe o ha cambiado de dirección." path="/404/" noindex>
+  <section class="nf banda seccion">
+    <div class="contenedor nf__dentro">
+      <p class="mono nf__codigo">Error 404</p>
+      <h1 class="t-1">Esta dirección no está en la ruta.</h1>
+      <p class="t-entra">La página que buscas no existe o ha cambiado de sitio. Te dejamos los caminos que sí llegan.</p>
+      <ul class="nf__lista">
+        <li><a class="enlace" href="/">Inicio <Icono nombre="arrow-right" /></a></li>
+        {SERVICIOS.map((s) => <li><a class="enlace" href={`/${s.slug}/`}>{s.nombre} <Icono nombre="arrow-right" /></a></li>)}
+        <li><a class="enlace" href="/contacto/">Pedir precio <Icono nombre="arrow-right" /></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-top: calc(var(--cab) + clamp(64px, 9vw, 140px));
+    min-height: 80vh;
+  }
+  .nf__dentro {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  .nf__codigo {
+    color: var(--senal);
+  }
+  .nf .t-1 {
+    max-width: 14ch;
+  }
+  .nf .t-entra {
+    max-width: 42ch;
+    color: #c9cace;
+  }
+  .nf__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    margin-top: 20px;
+  }
+</style>

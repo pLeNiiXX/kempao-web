@@ -1,0 +1,349 @@
+---
+// Ilustraciones propias de cada servicio, en SVG y datos reales (el mapa sale del IGN). Se animan con CSS
+// cuando entran en pantalla (clase .en-marcha, la pone portada.ts / site.ts) y se quedan quietas con «reducir movimiento».
+import bizkaia from '../data/mapa-bizkaia.json';
+interface Props {
+  tipo: 'reloj' | 'bizkaia' | 'carga' | 'franja' | 'linea';
+  class?: string;
+}
+const { tipo, class: clase } = Astro.props;
+const marcas = Array.from({ length: 60 }, (_, i) => i);
+const huecos = Array.from({ length: 16 }, (_, i) => i);
+const horas = [8, 10, 12, 14, 16, 18, 20];
+---
+<div class:list={['dibujo', `dibujo--${tipo}`, clase]} data-dibujo aria-hidden="true">
+  {
+    tipo === 'reloj' && (
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="150" class="d-aro" />
+        {marcas.map((i) => (
+          <line x1="200" y1={i % 5 ? 58 : 50} x2="200" y2="66" class={i % 5 ? 'd-marca' : 'd-marca d-marca--h'} transform={`rotate(${i * 6} 200 200)`} />
+        ))}
+        <path class="d-arco" d="M200 50 A150 150 0 0 1 350 200" pathLength="1" />
+        <g class="d-aguja">
+          <line x1="200" y1="200" x2="200" y2="72" />
+          <circle cx="200" cy="200" r="7" />
+        </g>
+        <rect x="185" y="20" width="30" height="16" class="d-boton" />
+        <text x="200" y="262" class="d-txt">VEHÍCULO DEDICADO</text>
+      </svg>
+    )
+  }
+  {
+    tipo === 'linea' && (
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="150" class="d-aro" />
+        {marcas.map((i) => (
+          <line x1="200" y1={i % 5 ? 58 : 50} x2="200" y2="66" class={i % 5 ? 'd-marca' : 'd-marca d-marca--h'} transform={`rotate(${i * 6} 200 200)`} />
+        ))}
+        <g class="d-aguja d-aguja--rapida">
+          <line x1="200" y1="200" x2="200" y2="72" />
+          <circle cx="200" cy="200" r="7" />
+        </g>
+        <text x="200" y="250" class="d-txt d-txt--grande" data-cronometro>00:00</text>
+        <text x="200" y="278" class="d-txt">LÍNEA PARADA</text>
+      </svg>
+    )
+  }
+  {
+    tipo === 'bizkaia' && (
+      <svg viewBox={`0 0 ${bizkaia.w} ${bizkaia.h}`}>
+        {bizkaia.provincias.map((p) => (
+          <path d={p.d} class={p.bizkaia ? 'd-prov d-prov--bizkaia' : 'd-prov'} />
+        ))}
+        {bizkaia.capitales.filter((c) => c.d).map((c, i) => <path d={c.d} class="d-ruta" pathLength="1" style={`--i:${i}`} />)}
+        {bizkaia.capitales.map((c) => (
+          <g class={c.id === '48' ? 'd-cap d-cap--bilbao' : 'd-cap'}>
+            <circle cx={c.x} cy={c.y} r={c.id === '48' ? 9 : 6} />
+            <text x={c.x + 14} y={c.y + 5}>{c.nombre.toUpperCase()}</text>
+          </g>
+        ))}
+      </svg>
+    )
+  }
+  {
+    tipo === 'carga' && (
+      <svg viewBox="0 0 400 400">
+        <text x="40" y="58" class="d-txt d-txt--izq d-carga-completa">CARGA COMPLETA</text>
+        <text x="40" y="58" class="d-txt d-txt--izq d-carga-parcial">CARGA PARCIAL</text>
+        <rect x="40" y="80" width="250" height="250" class="d-caja" />
+        <rect x="290" y="130" width="70" height="150" class="d-cabina" />
+        {huecos.map((i) => (
+          <rect x={52 + (i % 4) * 58} y={92 + Math.floor(i / 4) * 58} width="50" height="50" class={i < 6 ? 'd-palet d-palet--tuyo' : 'd-palet'} style={`--i:${i}`} />
+        ))}
+        <text x="40" y="362" class="d-txt d-txt--izq d-txt--gris">VISTA DESDE ARRIBA</text>
+      </svg>
+    )
+  }
+  {
+    tipo === 'franja' && (
+      <svg viewBox="0 0 400 400">
+        <text x="40" y="96" class="d-txt d-txt--izq">FRANJA PACTADA</text>
+        <text x="40" y="132" class="d-txt d-txt--izq d-txt--grande">10:00 a 12:00</text>
+        <line x1="40" y1="230" x2="360" y2="230" class="d-eje" />
+        {horas.map((hh, i) => (
+          <g>
+            <line x1={40 + i * (320 / 6)} y1="222" x2={40 + i * (320 / 6)} y2="238" class="d-marca" />
+            <text x={40 + i * (320 / 6)} y="262" class="d-txt d-txt--gris">{String(hh).padStart(2, '0')}</text>
+          </g>
+        ))}
+        <rect x={40 + (320 / 6)} y="206" width={320 / 6} height="48" class="d-ventana" />
+        <g class="d-movil">
+          <circle cx="40" cy="230" r="9" />
+        </g>
+        <text x="40" y="318" class="d-txt d-txt--izq d-aviso">AVISO ANTES DE LLEGAR</text>
+      </svg>
+    )
+  }
+</div>
+
+<style is:global>
+  .dibujo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: var(--asfalto-2);
+    color: var(--blanco);
+    overflow: hidden;
+  }
+  .dibujo svg {
+    width: 86%;
+    height: auto;
+    overflow: visible;
+  }
+  .dibujo--bizkaia svg {
+    width: 92%;
+  }
+  .d-aro {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1;
+  }
+  .d-marca {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1.5;
+  }
+  .d-marca--h {
+    stroke: var(--blanco);
+    stroke-width: 2.5;
+  }
+  .d-arco {
+    fill: none;
+    stroke: var(--senal);
+    stroke-width: 6;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0.75;
+  }
+  .d-aguja {
+    transform-origin: 200px 200px;
+    rotate: 72deg;
+  }
+  .d-aguja line {
+    stroke: var(--senal);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .d-aguja circle {
+    fill: var(--senal);
+  }
+  .d-boton {
+    fill: rgba(255, 255, 255, 0.5);
+  }
+  .d-txt {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    fill: var(--blanco);
+    text-anchor: middle;
+  }
+  .d-txt--izq {
+    text-anchor: start;
+  }
+  .d-txt--grande {
+    font-size: 34px;
+    letter-spacing: 0;
+  }
+  .d-txt--gris {
+    fill: #8d8e93;
+    font-size: 11px;
+  }
+  /* reloj */
+  .en-marcha .d-aguja {
+    animation: aguja 4s var(--ease-io) infinite alternate;
+  }
+  .en-marcha .d-arco {
+    animation: arco 4s var(--ease-io) infinite alternate;
+  }
+  .en-marcha .d-aguja--rapida {
+    animation: vuelta 60s linear infinite;
+  }
+  @keyframes aguja {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 90deg;
+    }
+  }
+  @keyframes arco {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0.75;
+    }
+  }
+  @keyframes vuelta {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 360deg;
+    }
+  }
+  /* bizkaia */
+  .d-prov {
+    fill: rgba(255, 255, 255, 0.03);
+    stroke: rgba(255, 255, 255, 0.32);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+  .d-prov--bizkaia {
+    fill: rgba(217, 255, 61, 0.14);
+    stroke: var(--senal);
+    stroke-width: 2;
+  }
+  .d-ruta {
+    fill: none;
+    stroke: var(--senal);
+    stroke-width: 2.5;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+  .js .d-ruta {
+    stroke-dashoffset: 1;
+  }
+  .js .en-marcha .d-ruta {
+    animation: ruta 1.6s var(--ease) forwards;
+    animation-delay: calc(0.2s + var(--i) * 0.18s);
+  }
+  @keyframes ruta {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .d-cap circle {
+    fill: var(--asfalto-2);
+    stroke: var(--blanco);
+    stroke-width: 2;
+  }
+  .d-cap--bilbao circle {
+    fill: var(--senal);
+    stroke: var(--senal);
+  }
+  .d-cap text {
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    fill: var(--blanco);
+  }
+  /* carga */
+  .d-caja,
+  .d-cabina {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.5);
+    stroke-width: 1.5;
+  }
+  .d-palet {
+    fill: rgba(255, 255, 255, 0.07);
+    stroke: rgba(255, 255, 255, 0.18);
+  }
+  .d-palet--tuyo {
+    fill: var(--senal);
+    stroke: none;
+  }
+  .d-carga-parcial {
+    opacity: 0;
+  }
+  .en-marcha .d-palet:not(.d-palet--tuyo) {
+    animation: completa 7s steps(1) infinite;
+  }
+  .en-marcha .d-carga-completa {
+    animation: rotulo 7s steps(1) infinite;
+  }
+  .en-marcha .d-carga-parcial {
+    animation: rotulo 7s steps(1) infinite reverse;
+  }
+  @keyframes completa {
+    0%,
+    50% {
+      fill: var(--senal);
+      stroke: none;
+    }
+    50.01%,
+    100% {
+      fill: rgba(255, 255, 255, 0.07);
+      stroke: rgba(255, 255, 255, 0.18);
+    }
+  }
+  @keyframes rotulo {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    50.01%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .d-palet--tuyo,
+  .d-carga-completa {
+    transition: opacity 0.3s;
+  }
+  /* franja */
+  .d-eje {
+    stroke: rgba(255, 255, 255, 0.4);
+    stroke-width: 1.5;
+  }
+  .d-ventana {
+    fill: rgba(217, 255, 61, 0.2);
+    stroke: var(--senal);
+    stroke-width: 1.5;
+  }
+  .d-movil circle {
+    fill: var(--senal);
+  }
+  .d-movil {
+    translate: 85px 0;
+  }
+  .en-marcha .d-movil {
+    animation: movil 6s var(--ease-io) infinite;
+  }
+  @keyframes movil {
+    0% {
+      translate: 0 0;
+    }
+    55%,
+    100% {
+      translate: 85px 0;
+    }
+  }
+  .d-aviso {
+    fill: var(--senal);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dibujo * {
+      animation: none !important;
+    }
+    .js .d-ruta {
+      stroke-dashoffset: 0;
+    }
+  }
+  .pausa .d-ruta {
+    stroke-dashoffset: 0;
+  }
+  .pausa .dibujo * {
+    animation-play-state: paused !important;
+  }
+</style>

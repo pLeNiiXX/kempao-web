@@ -1,0 +1,551 @@
+---
+// Cabecera y menú, como en la referencia (Neiden):
+// · Arriba, una barra clara a todo el ancho con los enlaces alineados a la retícula de cuatro carriles.
+// · Al bajar, la barra se esconde y solo queda el botón cuadrado del menú, arriba a la derecha.
+// · El botón abre una tarjeta negra centrada sobre la página desenfocada: navegación, contacto, «Pedir precio» y lo legal.
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { SITE } from '../data/site';
+import { SERVICIOS } from '../data/servicios';
+
+const actual = Astro.url.pathname;
+const esActual = (href: string) => actual === href || (href !== '/' && !href.includes('#') && actual.startsWith(href));
+const barra = [
+  { href: '/#servicios', texto: 'Servicios', num: '04' },
+  { href: '/sectores/industria/', texto: 'Industria' },
+  { href: '/como-trabajamos/', texto: 'Cómo trabajamos' },
+  { href: '/empresa/', texto: 'Empresa' },
+  { href: '/contacto/', texto: 'Pedir precio' },
+];
+const resto = [
+  { href: '/sectores/industria/', texto: 'Industria' },
+  { href: '/como-trabajamos/', texto: 'Cómo trabajamos' },
+  { href: '/empresa/', texto: 'Empresa' },
+  { href: '/preguntas-frecuentes/', texto: 'Preguntas' },
+  { href: '/contacto/', texto: 'Contacto' },
+];
+const anio = new Date().getFullYear();
+---
+<header class="cab" data-cabecera>
+  <div class="cab__barra">
+    <div class="cab__marca">
+      <a class="cab__logo" href="/" aria-label="Kempao, inicio"><Logo /></a>
+      <span class="cab__hora mono" aria-hidden="true"><span>Bilbao</span> <time data-hora></time></span>
+    </div>
+    <nav class="cab__nav" aria-label="Principal">
+      <ul>
+        {
+          barra.map((m) => (
+            <li>
+              <a class="cab__link mono" href={m.href} aria-current={esActual(m.href) ? 'page' : undefined}>
+                {m.texto}
+                {m.num && <span class="cab__num">{m.num}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="cab__dcha">
+      <a class="cab__tel mono" href={SITE.tel}><Icono nombre="phone" /> {SITE.telefono}</a>
+      <a class="cab__sinjs mono" href="#menu-pie">Menú</a>
+    </div>
+  </div>
+</header>
+
+<button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-menu-boton>
+  <span></span><span></span>
+</button>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú" data-menu inert>
+  <div class="menu__velo" data-menu-cerrar></div>
+  <div class="menu__tarjeta">
+    <div class="menu__cab">
+      <a class="menu__logo" href="/" aria-label="Kempao, inicio"><Logo /></a>
+      <span class="menu__hora mono" aria-hidden="true"><span>Bilbao</span> <time data-hora></time></span>
+    </div>
+
+    <div class="menu__cols">
+      <nav class="menu__nav" aria-label="Menú">
+        <p class="mono menu__titulo">Navegación</p>
+        <ul class="menu__lista">
+          <li><a href="/" aria-current={actual === '/' ? 'page' : undefined}>Inicio</a></li>
+          {
+            SERVICIOS.map((s) => (
+              <li>
+                <a href={`/${s.slug}/`} aria-current={esActual(`/${s.slug}/`) ? 'page' : undefined}>
+                  {s.nombre} <span class="menu__num">{s.num}</span>
+                </a>
+              </li>
+            ))
+          }
+          {
+            resto.map((m) => (
+              <li>
+                <a href={m.href} aria-current={esActual(m.href) ? 'page' : undefined}>
+                  {m.texto}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="menu__contacto">
+        <p class="mono menu__titulo">Contacto</p>
+        <a class="menu__tel" href={SITE.tel}>{SITE.telefono}</a>
+        <p class="menu__horario">{SITE.horario}</p>
+        <p class="menu__zona">Salimos desde {SITE.base}. Bizkaia, sus provincias vecinas y toda la península.</p>
+        <ul class="menu__redes">
+          <li><a href={SITE.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Icono nombre="whatsapp-logo" /></a></li>
+          <li><a href={SITE.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icono nombre="linkedin-logo" /></a></li>
+          <li><a href={SITE.tel} aria-label={`Llamar al ${SITE.telefono}`}><Icono nombre="phone" /></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <a class="boton boton--senal menu__cta" href="/contacto/">Pedir precio <span class="boton__mas" aria-hidden="true"></span></a>
+
+    <div class="menu__pie mono">
+      <ul>
+        <li><a href="/aviso-legal/">Aviso legal</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+      <p>© {anio} Kempao</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ───────── barra */
+  .cab {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-cab);
+    view-transition-name: cabecera;
+    background: var(--hormigon);
+    color: var(--tinta);
+    border-bottom: 1px solid rgba(11, 11, 12, 0.12);
+    transition: translate 0.55s var(--ease);
+  }
+  .cab:global(.oculta) {
+    translate: 0 -101%;
+  }
+  .cab__barra {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    height: var(--cab);
+    max-width: var(--ancho);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .cab__marca {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .cab__logo {
+    display: block;
+    flex: none;
+  }
+  .cab__logo :global(svg) {
+    width: 116px;
+    height: auto;
+  }
+  .cab__hora {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--senal);
+    color: var(--tinta);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+  .cab__hora time:empty {
+    display: none;
+  }
+  :global(html:not(.js)) .cab__hora {
+    display: none;
+  }
+  .cab__nav {
+    grid-column: 2 / span 2;
+    border-inline: 1px solid rgba(11, 11, 12, 0.12);
+  }
+  .cab__nav ul {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 100%;
+    padding-inline: 12px;
+  }
+  .cab__link {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 6px 0;
+    text-decoration: none;
+    color: var(--tinta);
+    white-space: nowrap;
+  }
+  .cab__link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale 0.45s var(--ease);
+  }
+  .cab__link:hover::after,
+  .cab__link[aria-current='page']::after {
+    scale: 1 1;
+    transform-origin: left;
+  }
+  .cab__num {
+    font-size: 0.5625rem;
+    translate: 0 -6px;
+    padding: 0 3px;
+    background: var(--senal);
+  }
+  .cab__dcha {
+    display: flex;
+    align-items: center;
+    padding-left: var(--aire);
+    padding-right: 64px;
+  }
+  .cab__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--tinta);
+    white-space: nowrap;
+  }
+  .cab__tel :global(.icono) {
+    width: 16px;
+    height: 16px;
+  }
+  .cab__tel:hover {
+    text-decoration: underline;
+  }
+  .cab__sinjs {
+    display: none;
+    margin-left: auto;
+    color: var(--tinta);
+  }
+  :global(html:not(.js)) .cab__sinjs {
+    display: inline;
+  }
+
+  /* ───────── botón del menú: en la barra al principio; cuadrado negro y solo cuando la barra se esconde */
+  .menu-boton {
+    position: fixed;
+    top: 10px;
+    right: max(var(--gutter), calc((100% - var(--ancho)) / 2 + var(--gutter)));
+    z-index: calc(var(--z-cab) + 1);
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    color: var(--tinta);
+    view-transition-name: menu-boton;
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease);
+  }
+  .menu-boton:global(.suelto),
+  :global(.menu-abierto) .menu-boton {
+    background: var(--tinta);
+    color: var(--blanco);
+  }
+  .menu-boton span {
+    position: absolute;
+    right: 11px;
+    height: 1.5px;
+    background: currentColor;
+    transition:
+      translate 0.45s var(--ease),
+      rotate 0.45s var(--ease),
+      width 0.45s var(--ease);
+  }
+  .menu-boton span:first-child {
+    top: 17px;
+    width: 22px;
+  }
+  .menu-boton span:last-child {
+    top: 25px;
+    width: 14px;
+  }
+  .menu-boton:hover span:last-child {
+    width: 22px;
+  }
+  :global(.menu-abierto) .menu-boton span:first-child {
+    translate: 0 4px;
+    rotate: 45deg;
+  }
+  :global(.menu-abierto) .menu-boton span:last-child {
+    width: 22px;
+    translate: 0 -4px;
+    rotate: -45deg;
+  }
+  :global(html:not(.js)) .menu-boton {
+    display: none;
+  }
+
+  /* ───────── el menú: tarjeta negra centrada sobre la página desenfocada */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-cab) + 2);
+    display: grid;
+    place-items: center;
+    padding: 76px var(--gutter) 24px;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s linear 0.6s;
+  }
+  :global(.menu-abierto) .menu {
+    pointer-events: auto;
+    visibility: visible;
+    transition: none;
+  }
+  .menu__velo {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 11, 12, 0.35);
+    backdrop-filter: blur(16px) saturate(0.7);
+    -webkit-backdrop-filter: blur(16px) saturate(0.7);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  :global(.menu-abierto) .menu__velo {
+    opacity: 1;
+  }
+  .menu__tarjeta {
+    position: relative;
+    display: grid;
+    gap: 34px;
+    width: min(100%, 600px);
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(28px, 3.4vw, 40px);
+    background: var(--tinta);
+    color: var(--blanco);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.6s var(--ease-io);
+  }
+  :global(.menu-abierto) .menu__tarjeta {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 0.75s;
+  }
+  .menu__cab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .menu__logo :global(svg) {
+    width: 130px;
+    height: auto;
+    color: var(--blanco);
+  }
+  .menu__hora {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--senal);
+    color: var(--tinta);
+    font-size: 0.6875rem;
+  }
+  .menu__hora time:empty {
+    display: none;
+  }
+  .menu__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 28px;
+  }
+  .menu__titulo {
+    color: #8d8e93;
+    margin-bottom: 18px;
+  }
+  .menu__lista {
+    display: grid;
+    gap: 11px;
+  }
+  .menu__lista a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--blanco);
+    transition: color 0.25s;
+  }
+  .menu__lista a:hover,
+  .menu__lista a[aria-current='page'] {
+    color: var(--senal);
+  }
+  .menu__num {
+    font-size: 0.5625rem;
+    color: var(--senal);
+    translate: 0 -5px;
+  }
+  .menu__contacto {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .menu__tel {
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    font-stretch: 80%;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--blanco);
+    font-variant-numeric: tabular-nums;
+  }
+  .menu__tel:hover {
+    color: var(--senal);
+  }
+  .menu__horario {
+    font-size: var(--fs-s);
+  }
+  .menu__zona {
+    margin-top: 10px;
+    font-size: var(--fs-s);
+    color: #8d8e93;
+    max-width: 30ch;
+  }
+  .menu__redes {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .menu__redes a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--blanco);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .menu__redes a:hover {
+    background: var(--senal);
+    color: var(--tinta);
+    border-color: var(--senal);
+  }
+  .menu__redes :global(.icono) {
+    width: 18px;
+    height: 18px;
+  }
+  .menu__cta {
+    width: 100%;
+    min-height: 58px;
+  }
+  .menu__pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    color: #8d8e93;
+    font-size: 0.6875rem;
+  }
+  .menu__pie ul {
+    display: flex;
+    gap: 18px;
+  }
+  .menu__pie a {
+    text-decoration: none;
+  }
+  .menu__pie a:hover {
+    color: var(--blanco);
+  }
+
+  /* entrada escalonada del contenido de la tarjeta */
+  .menu__cab,
+  .menu__cols,
+  .menu__cta,
+  .menu__pie {
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.3s var(--ease),
+      translate 0.3s var(--ease);
+  }
+  :global(.menu-abierto) .menu__cab,
+  :global(.menu-abierto) .menu__cols,
+  :global(.menu-abierto) .menu__cta,
+  :global(.menu-abierto) .menu__pie {
+    opacity: 1;
+    translate: none;
+    transition-duration: 0.7s;
+  }
+  :global(.menu-abierto) .menu__cab {
+    transition-delay: 0.15s;
+  }
+  :global(.menu-abierto) .menu__cols {
+    transition-delay: 0.22s;
+  }
+  :global(.menu-abierto) .menu__cta {
+    transition-delay: 0.29s;
+  }
+  :global(.menu-abierto) .menu__pie {
+    transition-delay: 0.34s;
+  }
+
+  @media (max-width: 1040px) {
+    .cab__nav,
+    .cab__dcha {
+      display: none;
+    }
+    :global(html:not(.js)) .cab__dcha {
+      display: flex;
+      grid-column: 4;
+    }
+  }
+  @media (max-width: 720px) {
+    .cab__barra {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .menu {
+      place-items: start stretch;
+      padding: calc(var(--cab) + 8px) 8px 8px;
+    }
+    .menu__tarjeta {
+      width: 100%;
+    }
+    .menu__cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+  }
+  @media (max-width: 380px) {
+    .cab__logo :global(svg) {
+      width: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu__tarjeta,
+    .menu__cab,
+    .menu__cols,
+    .menu__cta,
+    .menu__pie {
+      transition: none;
+    }
+  }
+</style>

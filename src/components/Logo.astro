@@ -1,0 +1,15 @@
+---
+// Logo de Kempao vectorizado de su PNG (herramientas/logo.py). currentColor: hereda el color del texto.
+import logo from '../data/logo.json';
+interface Props {
+  variante?: 'logo' | 'simbolo' | 'palabra';
+  class?: string;
+  titulo?: string;
+}
+const { variante = 'logo', class: clase, titulo } = Astro.props;
+const { w, h, d } = logo[variante];
+---
+<svg class={clase} viewBox={`0 0 ${w} ${h}`} xmlns="http://www.w3.org/2000/svg" role={titulo ? 'img' : undefined} aria-hidden={titulo ? undefined : 'true'} focusable="false">
+  {titulo && <title>{titulo}</title>}
+  <path fill="currentColor" fill-rule="evenodd" d={d}></path>
+</svg>

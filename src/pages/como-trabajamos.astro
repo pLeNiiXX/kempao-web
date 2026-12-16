@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from '../components/pagina/Cabecera.astro';
+import Fases from '../components/Fases.astro';
+import Pod from '../components/Pod.astro';
+import Icono from '../components/Icono.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Relacionados from '../components/pagina/Relacionados.astro';
+import { faqNode } from '../lib/seo';
+
+const path = '/como-trabajamos/';
+const crumbs = [{ name: 'Cómo trabajamos', path }];
+const faqs = [
+  { q: '¿Qué es una POD?', a: 'Son las siglas de proof of delivery, la prueba de entrega: el comprobante de cuándo se entregó, dónde y quién lo recibió. La cerramos en cada servicio.' },
+  { q: '¿Cómo sé dónde está mi envío?', a: 'Tu gestor te avisa en la recogida y en la entrega. Si algo cambia por el camino, te llama en cuanto lo sabe.' },
+  { q: '¿Con quién hablo si algo cambia?', a: 'Con tu gestor, que coordina franjas, accesos y cambios. Conoce tu envío, así que no tienes que volver a contar nada.' },
+];
+const garantias = [
+  { icono: 'list-checks', titulo: 'Checklist en la recogida', texto: 'Antes de cargar se comprueba qué sale, cuánto y en qué estado.' },
+  { icono: 'package', titulo: 'Estiba y amarre', texto: 'La carga va sujeta y bien colocada para que llegue como salió.' },
+  { icono: 'seal', titulo: 'Precinto cuando hace falta', texto: 'Si la mercancía lo pide, viaja precintada de origen a destino.' },
+  { icono: 'shield-check', titulo: 'Seguro', texto: 'Trabajamos con seguro. Antes de reservar te decimos qué cubre.' },
+];
+---
+<Base
+  title="Cómo trabajamos: de tu aviso a la prueba de entrega | Kempao"
+  description="Nos dices origen, destino, volumen y franja; confirmamos vehículo y hora de recogida; entregamos y cerramos con POD. Un gestor atiende cualquier cambio."
+  path={path}
+  crumbs={crumbs}
+  schema={[faqNode(path, faqs)]}
+>
+  <Cabecera crumbs={crumbs} h1="Cómo trabajamos: de tu aviso a la prueba de entrega" intro="Cuatro pasos y una sola persona que conoce tu envío de principio a fin. Para que nunca te enteres tarde de lo que pasa con tu carga." dibujo="franja" />
+  <Fases titulo="Cuatro pasos, cada vez." id="fases-cot" />
+
+  <section class="pod-sec banda banda--hormigon seccion" aria-labelledby="pod-t">
+    <div class="contenedor pod-sec__dentro">
+      <div class="pod-sec__texto">
+        <h2 id="pod-t" class="t-2" data-palabras>La POD: la prueba de que llegó.</h2>
+        <p class="t-entra">Cada envío se cierra con una prueba de entrega. Dice a qué hora llegó, dónde se descargó y quién lo recibió. Si tu cliente pregunta, tienes la respuesta.</p>
+      </div>
+      <div class="pod-sec__pod" data-revela><Pod /></div>
+    </div>
+  </section>
+
+  <section class="gestor banda banda--blanco seccion" aria-labelledby="gestor-t">
+    <div class="contenedor gestor__dentro">
+      <h2 id="gestor-t" class="t-2 gestor__t" data-palabras>Un gestor asignado.</h2>
+      <p class="t-entra gestor__texto" data-revela>Una persona asignada coordina tus franjas, los accesos y cualquier cambio de última hora. Conoce tu envío, así que no tienes que volver a explicarlo.</p>
+      <div class="gestor__guion" data-revela style="--i:2">
+        <Icono nombre="arrows-clockwise" class="gestor__icono" />
+        <h3 class="t-4">Si cambia el guion</h3>
+        <p class="t-gris">Un muelle ocupado, un acceso cortado, un destinatario que no está. Te avisamos en cuanto lo sabemos y te proponemos una alternativa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="garantias banda seccion" aria-labelledby="gar-t">
+    <div class="contenedor">
+      <h2 id="gar-t" class="t-2 garantias__t" data-palabras>La carga llega como salió.</h2>
+      <ul class="garantias__lista">
+        {
+          garantias.map((g, i) => (
+            <li data-revela style={`--i:${i}`}>
+              <Icono nombre={g.icono} class="garantias__icono" />
+              <h3 class="t-4">{g.titulo}</h3>
+              <p>{g.texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Preguntas faqs={faqs} titulo="Sobre cómo trabajamos" enlaceTodas />
+  <Relacionados slugs={['transporte-urgente', 'transporte-mercancias-bizkaia', 'reparto-ultima-milla']} />
+</Base>
+
+<style>
+  .pod-sec__dentro,
+  .gestor__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(28px, 3vw, 44px) 0;
+    align-items: end;
+  }
+  .pod-sec__texto {
+    grid-column: 1 / span 2;
+    display: grid;
+    gap: 26px;
+    padding-right: var(--aire);
+  }
+  .pod-sec__texto .t-entra {
+    max-width: 40ch;
+  }
+  .pod-sec__pod {
+    grid-column: 4;
+    padding-left: var(--aire);
+  }
+  .gestor__t {
+    grid-column: 1 / span 3;
+  }
+  .gestor__texto {
+    grid-column: 2 / span 2;
+    padding-left: var(--aire);
+    max-width: 42ch;
+  }
+  .gestor__guion {
+    grid-column: 4;
+    display: grid;
+    gap: 12px;
+    padding: 24px;
+    background: var(--senal);
+  }
+  .gestor__guion .t-gris {
+    color: #2d3311;
+  }
+  .gestor__guion :global(.gestor__icono) {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 24px;
+  }
+  .garantias__t {
+    max-width: 14ch;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .garantias__lista {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--linea);
+  }
+  .garantias__lista li {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 26px var(--aire) 0;
+  }
+  .garantias__lista li:first-child {
+    padding-left: 0;
+  }
+  .garantias__lista p {
+    color: #c9cace;
+    max-width: 30ch;
+  }
+  .garantias__lista :global(.garantias__icono) {
+    width: 34px;
+    height: 34px;
+    color: var(--senal);
+    margin-bottom: 28px;
+  }
+  @media (max-width: 900px) {
+    .pod-sec__dentro,
+    .gestor__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pod-sec__texto,
+    .pod-sec__pod,
+    .gestor__t,
+    .gestor__texto,
+    .gestor__guion {
+      grid-column: 1;
+      padding-inline: 0;
+    }
+    .gestor__guion {
+      padding: 24px;
+    }
+    .pod-sec__pod {
+      max-width: 340px;
+    }
+    .garantias__lista {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      row-gap: 32px;
+    }
+    .garantias__lista li:nth-child(odd) {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .garantias__lista {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .garantias__lista li {
+      padding-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+// Pie: el NAP idéntico en todas las páginas, los servicios, lo legal y la palabra KEMPAO a todo el ancho.
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import Cierre from './Cierre.astro';
+import { SITE, MENU } from '../data/site';
+import { SERVICIOS } from '../data/servicios';
+interface Props {
+  sinCierre?: boolean;
+}
+const { sinCierre = false } = Astro.props;
+const anio = new Date().getFullYear();
+---
+{!sinCierre && <Cierre />}
+<footer class="pie banda">
+  <div class="contenedor">
+    <div class="pie__reja">
+      <div class="pie__col pie__marca">
+        <Logo variante="simbolo" class="pie__simbolo" />
+        <p class="t-4">Hora que damos, hora que cumplimos.</p>
+        <p class="t-s t-gris">Transporte de mercancías por carretera desde {SITE.base}. Bizkaia, sus provincias vecinas y toda la península.</p>
+      </div>
+      <nav class="pie__col" aria-label="Servicios" id="menu-pie">
+        <p class="mono pie__titulo">Servicios</p>
+        <ul>
+          {SERVICIOS.map((s) => <li><a href={`/${s.slug}/`}>{s.nombre}</a></li>)}
+          <li><a href="/sectores/industria/">Industria y línea parada</a></li>
+        </ul>
+      </nav>
+      <nav class="pie__col" aria-label="Empresa">
+        <p class="mono pie__titulo">Kempao</p>
+        <ul>
+          {MENU.filter((m) => m.href !== '/sectores/industria/').map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
+          <li><a href="/contacto/">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="pie__col">
+        <p class="mono pie__titulo">Contacto</p>
+        <ul class="pie__nap">
+          <li><a href={SITE.tel}><Icono nombre="phone" /> {SITE.telefono}</a></li>
+          <li><a href={SITE.whatsapp} target="_blank" rel="noopener"><Icono nombre="whatsapp-logo" /> WhatsApp</a></li>
+          {SITE.email && <li><a href={`mailto:${SITE.email}`}><Icono nombre="envelope-simple" /> {SITE.email}</a></li>}
+          <li><a href={SITE.linkedin} target="_blank" rel="noopener"><Icono nombre="linkedin-logo" /> LinkedIn</a></li>
+        </ul>
+        <p class="t-s t-gris pie__horario">{SITE.horario}</p>
+      </div>
+    </div>
+
+    <div class="pie__palabra" aria-hidden="true">
+      <Logo variante="palabra" />
+    </div>
+
+    <div class="pie__base mono">
+      <p>© {anio} Kempao</p>
+      <ul>
+        <li><a href="/aviso-legal/">Aviso legal</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+      <button class="pie__pausa" type="button" aria-pressed="false" data-pausa>
+        <Icono nombre="pause" class="pie__pausa-p" /><Icono nombre="play" class="pie__pausa-r" /> Pausar el movimiento
+      </button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding-top: clamp(72px, 8vw, 120px);
+    overflow: hidden;
+  }
+  .pie__reja {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pie__col {
+    padding: 0 var(--aire) 0;
+  }
+  .pie__col:first-child {
+    padding-left: 0;
+  }
+  .pie__marca {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    max-width: 30ch;
+  }
+  .pie__marca :global(.pie__simbolo) {
+    width: 40px;
+    color: var(--senal);
+  }
+  .pie__titulo {
+    color: var(--texto-2);
+    margin-bottom: 18px;
+  }
+  .pie ul {
+    display: grid;
+    gap: 10px;
+  }
+  .pie a {
+    text-decoration: none;
+  }
+  .pie__col a:hover {
+    color: var(--senal);
+  }
+  .pie__nap a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pie__nap :global(.icono) {
+    width: 18px;
+    height: 18px;
+    color: var(--texto-2);
+  }
+  .pie__horario {
+    margin-top: 18px;
+  }
+  .pie__palabra {
+    margin-top: clamp(64px, 8vw, 128px);
+    color: var(--asfalto-3);
+    line-height: 0;
+  }
+  .pie__palabra :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .pie__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    padding: 22px 0 28px;
+    color: var(--texto-2);
+    border-top: 1px solid var(--linea);
+  }
+  .pie__base ul {
+    display: flex;
+    gap: 20px;
+  }
+  .pie__base a:hover {
+    color: var(--texto);
+  }
+  .pie__pausa {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--texto-2);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    padding: 8px 0;
+  }
+  .pie__pausa:hover {
+    color: var(--texto);
+  }
+  .pie__pausa :global(.icono) {
+    width: 16px;
+    height: 16px;
+  }
+  .pie__pausa :global(.pie__pausa-r),
+  :global(.pausa) .pie__pausa :global(.pie__pausa-p) {
+    display: none;
+  }
+  :global(.pausa) .pie__pausa :global(.pie__pausa-r) {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    .pie__reja {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px 0;
+    }
+    .pie__col:nth-child(3) {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .pie__reja {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pie__col {
+      padding-left: 0;
+    }
+    .pie__pausa {
+      margin-left: 0;
+    }
+  }
+</style>

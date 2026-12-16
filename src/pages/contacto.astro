@@ -1,0 +1,376 @@
+---
+// Pedir precio. El configurador monta el mensaje y lo abre en WhatsApp (no hace falta servidor).
+// Cuando haya correo en el dominio, se rellena SITE.formEndpoint y el mismo formulario se envía por POST.
+import Base from '../layouts/Base.astro';
+import Migas from '../components/Migas.astro';
+import Icono from '../components/Icono.astro';
+import { SITE } from '../data/site';
+
+const path = '/contacto/';
+const crumbs = [{ name: 'Contacto', path }];
+---
+<Base
+  title="Pide presupuesto de transporte en Bilbao y Bizkaia | Kempao"
+  description="Cuéntanos origen, destino, volumen y franja por formulario, teléfono o WhatsApp. Te respondemos en minutos con vehículo y hora de recogida propuestos."
+  path={path}
+  crumbs={crumbs}
+  pageType="ContactPage"
+  sinCierre
+>
+  <section class="contacto banda seccion" aria-labelledby="contacto-t" data-sin-fijo>
+    <div class="contenedor contacto__dentro">
+      <div class="contacto__cab">
+        <Migas crumbs={crumbs} />
+        <h1 id="contacto-t" class="t-1" data-palabras>Pide presupuesto de transporte en Bilbao.</h1>
+        <p class="t-entra">Dinos qué, dónde y cuándo. Te respondemos en minutos con el vehículo y la hora de recogida.</p>
+      </div>
+
+      <noscript>
+        <div class="pedido pedido--sinjs">
+          <p class="t-4">Llámanos o escríbenos por WhatsApp con origen, destino, qué hay que mover y para cuándo.</p>
+          <div class="botones">
+            <a class="boton boton--senal" href={SITE.tel}>Llamar al {SITE.telefono}</a>
+            <a class="boton boton--linea" href={SITE.whatsapp}>WhatsApp</a>
+          </div>
+        </div>
+      </noscript>
+      <!-- el formulario necesita JavaScript para montar el mensaje: se muestra cuando el script ha cargado -->
+      <form class="pedido" data-pedido data-endpoint={SITE.formEndpoint} data-whatsapp={SITE.whatsappBase} novalidate hidden>
+        <fieldset class="pedido__bloque">
+          <legend class="mono">El envío</legend>
+          <div class="campo">
+            <label for="origen">Desde dónde</label>
+            <input id="origen" name="origen" type="text" autocomplete="off" required placeholder="Municipio o polígono de recogida" />
+            <p class="campo__error" id="origen-e" hidden>Dinos desde dónde sale.</p>
+          </div>
+          <div class="campo">
+            <label for="destino">Hasta dónde</label>
+            <input id="destino" name="destino" type="text" autocomplete="off" required placeholder="Municipio o polígono de entrega" />
+            <p class="campo__error" id="destino-e" hidden>Dinos a dónde va.</p>
+          </div>
+          <div class="campo">
+            <label for="que">Qué hay que mover</label>
+            <select id="que" name="que">
+              <option>Cajas o bultos</option>
+              <option>Una carga completa</option>
+              <option>Una pieza o un repuesto</option>
+              <option>Documentación o muestras</option>
+              <option>Otra cosa</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="cuanto">Cuánto <span class="t-gris">(opcional)</span></label>
+            <input id="cuanto" name="cuanto" type="text" autocomplete="off" placeholder="Número de bultos, peso o medidas" />
+          </div>
+        </fieldset>
+
+        <fieldset class="pedido__bloque">
+          <legend class="mono">Cuándo</legend>
+          <div class="pedido__cuando" role="radiogroup" aria-label="Cuándo">
+            <label class="opcion"><input type="radio" name="cuando" value="Hoy, es urgente" checked /> <span>Hoy, es urgente</span></label>
+            <label class="opcion"><input type="radio" name="cuando" value="Mañana" /> <span>Mañana</span></label>
+            <label class="opcion"><input type="radio" name="cuando" value="Otro día" /> <span>Otro día</span></label>
+          </div>
+          <div class="campo" data-fecha hidden>
+            <label for="fecha">Qué día</label>
+            <input id="fecha" name="fecha" type="date" />
+          </div>
+          <div class="campo">
+            <label for="franja">Franja de entrega <span class="t-gris">(si la hay)</span></label>
+            <input id="franja" name="franja" type="text" autocomplete="off" placeholder="Por ejemplo, de 10:00 a 12:00" />
+          </div>
+        </fieldset>
+
+        <fieldset class="pedido__bloque">
+          <legend class="mono">Contigo</legend>
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" autocomplete="name" required />
+            <p class="campo__error" id="nombre-e" hidden>¿Cómo te llamas?</p>
+          </div>
+          <div class="campo">
+            <label for="empresa">Empresa <span class="t-gris">(opcional)</span></label>
+            <input id="empresa" name="empresa" type="text" autocomplete="organization" />
+          </div>
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required />
+            <p class="campo__error" id="telefono-e" hidden>Necesitamos un teléfono para darte la hora de recogida.</p>
+          </div>
+        </fieldset>
+
+        <div class="pedido__pie">
+          <button class="boton boton--senal" type="submit">Enviar por WhatsApp <Icono nombre="whatsapp-logo" /></button>
+          <p class="t-s t-gris">Al enviar se abre WhatsApp con el mensaje ya escrito y tú decides si lo mandas. Esta web no guarda tus datos. <a href="/privacidad/">Privacidad</a>.</p>
+          <p class="pedido__estado t-s" role="status" aria-live="polite" data-estado></p>
+        </div>
+      </form>
+
+      <aside class="canales" aria-label="Otras formas de contactar">
+        <div class="canales__bloque">
+          <p class="mono t-gris">Si es para ya</p>
+          <a class="canales__tel" href={SITE.tel}>{SITE.telefono}</a>
+          <p class="t-s t-gris">{SITE.horario}</p>
+        </div>
+        <div class="canales__bloque">
+          <a class="boton boton--linea" href={SITE.whatsapp} target="_blank" rel="noopener">Escribir por WhatsApp <Icono nombre="whatsapp-logo" /></a>
+          <a class="boton boton--linea" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <Icono nombre="linkedin-logo" /></a>
+        </div>
+        <div class="canales__bloque">
+          <p class="mono t-gris">Zona</p>
+          <p>Salimos desde {SITE.base}. Bizkaia, Araba, Gipuzkoa, Cantabria, Burgos y toda la península.</p>
+        </div>
+        <div class="canales__bloque">
+          <p class="mono t-gris">Qué no llevamos</p>
+          <p>Ni refrigerado ni mercancías peligrosas (ADR).</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Configurador: valida, monta el mensaje y lo abre en WhatsApp (o lo envía al endpoint si está configurado).
+  const form = document.querySelector<HTMLFormElement>('[data-pedido]');
+  if (form) {
+    form.hidden = false;
+    const fecha = form.querySelector<HTMLElement>('[data-fecha]')!;
+    const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+    form.querySelectorAll<HTMLInputElement>('input[name="cuando"]').forEach((r) =>
+      r.addEventListener('change', () => (fecha.hidden = (form.elements.namedItem('cuando') as RadioNodeList).value !== 'Otro día')),
+    );
+    const requeridos = ['origen', 'destino', 'nombre', 'telefono'];
+    const marcar = (id: string, mal: boolean) => {
+      const input = form.querySelector<HTMLInputElement>(`#${id}`)!;
+      const err = form.querySelector<HTMLElement>(`#${id}-e`)!;
+      err.hidden = !mal;
+      input.setAttribute('aria-invalid', String(mal));
+      if (mal) input.setAttribute('aria-describedby', `${id}-e`);
+      else input.removeAttribute('aria-describedby');
+    };
+    requeridos.forEach((id) => form.querySelector(`#${id}`)!.addEventListener('input', (e) => marcar(id, !(e.target as HTMLInputElement).value.trim())));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      const v = (k: string) => String(datos.get(k) ?? '').trim();
+      const fallos = requeridos.filter((id) => !v(id));
+      requeridos.forEach((id) => marcar(id, fallos.includes(id)));
+      if (fallos.length) {
+        form.querySelector<HTMLInputElement>(`#${fallos[0]}`)!.focus();
+        estado.textContent = 'Revisa los campos marcados.';
+        return;
+      }
+      const cuando = v('cuando') === 'Otro día' && v('fecha') ? new Date(`${v('fecha')}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : v('cuando');
+      const lineas = [
+        'Hola, Kempao. Quiero pedir precio para un envío.',
+        `Desde: ${v('origen')}`,
+        `Hasta: ${v('destino')}`,
+        `Qué: ${v('que')}${v('cuanto') ? ` (${v('cuanto')})` : ''}`,
+        `Cuándo: ${cuando}${v('franja') ? `, franja ${v('franja')}` : ''}`,
+        `Soy ${v('nombre')}${v('empresa') ? `, de ${v('empresa')}` : ''}. Teléfono: ${v('telefono')}`,
+      ];
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        estado.textContent = 'Enviando…';
+        try {
+          const r = await fetch(endpoint, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
+          if (!r.ok) throw new Error(String(r.status));
+          form.reset();
+          estado.textContent = 'Recibido. Te llamamos en minutos con la hora de recogida.';
+          return;
+        } catch {
+          estado.textContent = 'No se ha podido enviar. Te abrimos WhatsApp con el mensaje.';
+        }
+      }
+      window.open(`${form.dataset.whatsapp}?text=${encodeURIComponent(lineas.join('\n'))}`, '_blank', 'noopener');
+      estado.textContent = 'Te hemos abierto WhatsApp con el mensaje. Solo falta que lo envíes.';
+    });
+  }
+</script>
+
+<style>
+  .contacto {
+    padding-top: calc(var(--cab) + clamp(48px, 6vw, 88px));
+  }
+  .contacto__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: clamp(40px, 5vw, 72px);
+  }
+  .contacto__cab {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 24px;
+  }
+  .contacto__cab .t-1 {
+    font-size: clamp(2.6rem, 6vw, 6rem);
+    max-width: 14ch;
+  }
+  .contacto__cab .t-entra {
+    max-width: 40ch;
+    color: #c9cace;
+  }
+  .pedido {
+    grid-column: 1 / span 3;
+    display: grid;
+    gap: 10px;
+    padding-right: var(--aire);
+  }
+  .pedido--sinjs {
+    gap: 24px;
+    padding: 26px;
+    background: var(--asfalto-2);
+  }
+  .pedido__bloque {
+    border: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px 16px;
+    padding: 26px;
+    background: var(--asfalto-2);
+  }
+  .pedido__bloque legend {
+    float: left;
+    grid-column: 1 / -1;
+    color: var(--senal);
+    margin-bottom: 4px;
+  }
+  .campo {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .campo label {
+    font-size: var(--fs-s);
+    font-weight: 540;
+  }
+  .campo input,
+  .campo select {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    background: var(--asfalto);
+    color: var(--blanco);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  .campo input::placeholder {
+    color: #8d8e93;
+  }
+  .campo input:focus-visible,
+  .campo select:focus-visible {
+    outline: 2px solid var(--senal);
+    outline-offset: 0;
+    border-color: var(--senal);
+  }
+  .campo input[aria-invalid='true'] {
+    border-color: var(--freno);
+  }
+  .campo__error {
+    color: #ff8a73;
+    font-size: var(--fs-xs);
+  }
+  .pedido__cuando {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opcion {
+    position: relative;
+    cursor: pointer;
+  }
+  .opcion input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+  }
+  .opcion span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-family: var(--mono);
+    font-size: var(--fs-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+  .opcion input:checked + span {
+    background: var(--senal);
+    color: var(--tinta);
+    border-color: var(--senal);
+  }
+  .opcion input:focus-visible + span {
+    outline: 2px solid var(--senal);
+    outline-offset: 3px;
+  }
+  .pedido__pie {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding-top: 16px;
+  }
+  .pedido__pie .t-gris {
+    max-width: 56ch;
+  }
+  .pedido__pie a {
+    color: var(--blanco);
+  }
+  .pedido__estado:empty {
+    display: none;
+  }
+  .canales {
+    grid-column: 4;
+    display: grid;
+    align-content: start;
+    gap: 34px;
+    padding-left: var(--aire);
+  }
+  .canales__bloque {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .canales__tel {
+    font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+    font-stretch: 80%;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--senal);
+    font-variant-numeric: tabular-nums;
+  }
+  .canales .boton {
+    width: 100%;
+  }
+  @media (max-width: 1000px) {
+    .contacto__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pedido,
+    .canales {
+      grid-column: 1;
+      padding-inline: 0;
+    }
+    .canales {
+      order: -1;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 620px) {
+    .pedido__bloque {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 20px;
+    }
+    .canales {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

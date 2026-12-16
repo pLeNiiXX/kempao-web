@@ -1,0 +1,125 @@
+---
+import '@fontsource-variable/mona-sans/standard.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '../styles/global.css';
+import fuente from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
+import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Fijo from '../components/Fijo.astro';
+import { abs, empresaNode, websiteNode, webPageNode, breadcrumbNode, type Crumb } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta canónica con barra final */
+  path: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  pageType?: string;
+  schema?: Record<string, unknown>[];
+  /** Migas sin «Inicio» (se añade sola) */
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  sinCierre?: boolean;
+  /** Clase en <body> para estilos de página */
+  pagina?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og/kempao.jpg',
+  ogImageAlt = 'KEMPAO en grande sobre una carretera de noche, con la frase «Hora que damos, hora que cumplimos»',
+  pageType = 'WebPage',
+  schema = [],
+  crumbs,
+  noindex = false,
+  sinCierre = false,
+  pagina,
+} = Astro.props;
+
+const canonical = abs(path);
+const migas: Crumb[] | undefined = crumbs ? [{ name: 'Inicio', path: '/' }, ...crumbs] : undefined;
+const graph = [
+  empresaNode(),
+  websiteNode(),
+  webPageNode({ path, name: title, description, type: pageType, image: ogImage, hasBreadcrumb: Boolean(migas) }),
+  ...(migas ? [breadcrumbNode(path, migas)] : []),
+  ...schema,
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kempao" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="ES-BI" />
+    <meta name="geo.placename" content="Bilbao" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('kmp-pausa') === '1') document.documentElement.classList.add('pausa');
+      } catch (e) {}
+      // si el JS de la web no llega a ejecutarse, se quita «js» y todo se ve quieto
+      setTimeout(function () {
+        if (!window.__kmp) document.documentElement.classList.remove('js');
+      }, 4000);
+      addEventListener('pagereveal', function (e) {
+        if (e.viewTransition) {
+          e.viewTransition.ready.catch(function () {});
+          e.viewTransition.finished.catch(function () {});
+        }
+      });
+    </script>
+    {!noindex && <script type="application/ld+json" set:html={jsonLd} />}
+    <slot name="head" />
+  </head>
+  <body class={pagina}>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer sinCierre={sinCierre} />
+    <Fijo />
+    <div class="luz-carril" aria-hidden="true" data-luz></div>
+    <div class="grano" aria-hidden="true"></div>
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+// Capítulo 3 · Lo que cambia. Antes y después a lo Kora: un envío cualquiera frente a un envío con Kempao.
+import Icono from '../Icono.astro';
+const antes = [
+  'Tu carga duerme en dos almacenes antes de llegar.',
+  'Preguntas dónde está y nadie lo sabe.',
+  'La entrega es «por la mañana». Ya veremos.',
+  'Si hay un problema, te enteras cuando ya ha pasado.',
+];
+const despues = [
+  'Va de tu muelle al suyo, por la ruta más directa.',
+  'Una persona sabe dónde está tu carga y te lo cuenta.',
+  'Te damos una hora de entrega, y se cumple.',
+  'Si cambia el guion, te llamamos antes.',
+];
+---
+<section class="cambia banda banda--hormigon" aria-labelledby="cambia-t">
+  <div class="cambia__titulo" aria-hidden="true">
+    <p class="cambia__pista t-1" data-horizontal>Lo que cambia cuando el envío lo llevamos nosotros</p>
+  </div>
+  <div class="contenedor cambia__dentro">
+    <h2 id="cambia-t" class="sr-only">Lo que cambia cuando el envío lo llevamos nosotros</h2>
+    <article class="cambia__tarjeta cambia__tarjeta--antes" data-revela>
+      <p class="mono">Antes</p>
+      <h3 class="t-3">Un envío cualquiera.</h3>
+      <ul>
+        {antes.map((t) => <li><Icono nombre="x-circle" /> {t}</li>)}
+      </ul>
+    </article>
+    <article class="cambia__tarjeta cambia__tarjeta--despues" data-revela style="--i:2">
+      <p class="mono">Con Kempao</p>
+      <h3 class="t-3">Un envío que llega cuando dijimos.</h3>
+      <ul>
+        {despues.map((t) => <li><Icono nombre="check-circle" peso="fill" /> {t}</li>)}
+      </ul>
+    </article>
+  </div>
+</section>
+
+<style>
+  .cambia {
+    padding-block: clamp(72px, 9vw, 140px) var(--seccion);
+    overflow: hidden;
+  }
+  .cambia__titulo {
+    position: relative;
+    z-index: var(--z-contenido);
+    overflow: hidden;
+    margin-bottom: clamp(40px, 6vw, 88px);
+  }
+  .cambia__pista {
+    width: max-content;
+    padding-inline: var(--gutter);
+    white-space: nowrap;
+    font-size: clamp(3.4rem, 9.5vw, 9.5rem);
+    color: var(--tinta);
+  }
+  :global(.js) .cambia__pista {
+    color: rgba(11, 11, 12, 0.9);
+  }
+  .cambia__dentro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cambia__tarjeta {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    min-height: 520px;
+    padding: clamp(24px, 2.6vw, 40px);
+  }
+  .cambia__tarjeta--antes {
+    grid-column: 2;
+    background: var(--hormigon-2);
+    color: #45474c;
+  }
+  .cambia__tarjeta--despues {
+    grid-column: 3 / span 2;
+    background: var(--senal);
+    color: var(--tinta);
+  }
+  .cambia__tarjeta .t-3 {
+    max-width: 14ch;
+    margin-bottom: auto;
+  }
+  .cambia__tarjeta ul {
+    display: grid;
+    gap: 14px;
+    margin-top: clamp(60px, 9vw, 150px);
+  }
+  .cambia__tarjeta li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 12px;
+    font-size: var(--fs-s);
+    line-height: 1.4;
+  }
+  .cambia__tarjeta li :global(.icono) {
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+  }
+  .cambia__tarjeta--antes li {
+    color: #5c5e63;
+  }
+  .cambia__tarjeta--despues li {
+    font-weight: 520;
+  }
+  @media (max-width: 900px) {
+    .cambia__dentro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+    .cambia__tarjeta--antes {
+      grid-column: 1;
+    }
+    .cambia__tarjeta--despues {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 620px) {
+    .cambia__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cambia__tarjeta--antes,
+    .cambia__tarjeta--despues {
+      grid-column: 1;
+      min-height: 0;
+    }
+    .cambia__tarjeta ul {
+      margin-top: 32px;
+    }
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+// Cierre de cada página, en amarillo de chaleco: la frase de su web («Tu envío, sin dramas») y los tres canales.
+// El símbolo del logo se dibuja con el scroll: es una ruta que gira y llega.
+import Icono from './Icono.astro';
+import logo from '../data/logo.json';
+import { SITE } from '../data/site';
+interface Props {
+  titulo?: string;
+  texto?: string;
+}
+const { titulo = 'Tu envío, sin dramas.', texto = 'Nos dices qué, dónde y cuándo. Nosotros te damos una hora, y la cumplimos.' } = Astro.props;
+const { w, h, d } = logo.simbolo;
+---
+<section class="cierre banda banda--senal" aria-labelledby="cierre-t">
+  <div class="contenedor cierre__dentro">
+    <div class="cierre__texto">
+      <h2 id="cierre-t" class="t-1" data-palabras>{titulo}</h2>
+      <p class="t-entra">{texto}</p>
+      <div class="botones">
+        <a class="boton boton--negro" href="/contacto/" data-magnetico>Pedir precio <span class="boton__mas" aria-hidden="true"></span></a>
+        <a class="boton boton--linea" href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp <Icono nombre="whatsapp-logo" /></a>
+        <a class="boton boton--linea" href={SITE.tel}>{SITE.telefono} <Icono nombre="phone" /></a>
+      </div>
+    </div>
+    <svg class="cierre__simbolo" viewBox={`-4 -4 ${w + 8} ${h + 8}`} aria-hidden="true" data-traza>
+      <path d={d} pathLength="1" />
+    </svg>
+  </div>
+</section>
+
+<style>
+  .cierre {
+    padding-block: clamp(88px, 10vw, 150px);
+    overflow: hidden;
+  }
+  .cierre__dentro {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--gutter);
+  }
+  .cierre__texto {
+    display: grid;
+    gap: 28px;
+    max-width: 920px;
+  }
+  .cierre__texto .t-entra {
+    max-width: 34ch;
+  }
+  .cierre__simbolo {
+    width: 100%;
+    max-width: 300px;
+    justify-self: end;
+    overflow: visible;
+  }
+  .cierre__simbolo :global(path) {
+    fill: transparent;
+    stroke: var(--tinta);
+    stroke-width: 6;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+    transition: fill 0.8s var(--ease);
+  }
+  .cierre__simbolo:global(.lleno) :global(path) {
+    fill: var(--tinta);
+  }
+  @media (max-width: 760px) {
+    .cierre__dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cierre__simbolo {
+      max-width: 120px;
+      justify-self: start;
+      order: -1;
+    }
+  }
+</style>
